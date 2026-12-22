@@ -314,37 +314,25 @@ fun ControlScreen(
                         colors = SliderDefaults.colors(thumbColor = Brass, activeTrackColor = Brass)
                     )
                 }
-                Spacer(modifier = Modifier.height(14.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    BatteryTile(
-                        label = "Gauche",
-                        percent = bluetoothStatus.leftBatteryPercent,
-                        modifier = Modifier.weight(1f)
-                    )
-                    BatteryTile(
-                        label = "Droit",
-                        percent = bluetoothStatus.rightBatteryPercent,
-                        modifier = Modifier.weight(1f)
-                    )
-                    BatteryTile(
-                        label = "Boîtier",
-                        percent = bluetoothStatus.caseBatteryPercent,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                if (
-                    bluetoothStatus.leftBatteryPercent == null &&
-                    bluetoothStatus.rightBatteryPercent == null &&
-                    bluetoothStatus.caseBatteryPercent == null
-                ) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Niveau séparé non transmis par le firmware Bluetooth (HFP global uniquement).",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                val detailedBatteries = listOfNotNull(
+                    bluetoothStatus.leftBatteryPercent?.let { "Gauche" to it },
+                    bluetoothStatus.rightBatteryPercent?.let { "Droit" to it },
+                    bluetoothStatus.caseBatteryPercent?.let { "Boîtier" to it }
+                )
+                if (detailedBatteries.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        detailedBatteries.forEach { (label, percent) ->
+                            BatteryTile(
+                                label = label,
+                                percent = percent,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
                 }
             }
         }

@@ -16,6 +16,9 @@ import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -44,6 +47,7 @@ import com.svanar.control.ui.screens.GesturesScreen
 import com.svanar.control.ui.screens.SpecsScreen
 import com.svanar.control.ui.theme.Brass
 import com.svanar.control.ui.theme.Graphite
+import com.svanar.control.ui.theme.Ivory
 import com.svanar.control.ui.theme.Obsidian
 import com.svanar.control.ui.theme.SvanarTheme
 import com.svanar.control.ui.theme.Titanium
@@ -78,6 +82,47 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
     val mediaAccessGranted by viewModel.mediaAccessGranted.collectAsStateWithLifecycle()
 
     var currentTab by remember { mutableStateOf(SvanarTab.CONTROL) }
+    var dismissedOtherDevice by remember { mutableStateOf<String?>(null) }
+
+    val connectedOtherDevice = if (bluetoothStatus.isConnected && !bluetoothStatus.isSvanar) {
+        bluetoothStatus.deviceName ?: "Appareil Bluetooth inconnu"
+    } else {
+        null
+    }
+
+    LaunchedEffect(connectedOtherDevice) {
+        if (connectedOtherDevice == null) {
+            dismissedOtherDevice = null
+        }
+    }
+
+    if (connectedOtherDevice != null && dismissedOtherDevice != connectedOtherDevice) {
+        AlertDialog(
+            onDismissRequest = { dismissedOtherDevice = connectedOtherDevice },
+            containerColor = Graphite,
+            titleContentColor = Ivory,
+            textContentColor = Titanium,
+            title = { Text("Appareil audio non reconnu") },
+            text = {
+                Text(
+                    "« $connectedOtherDevice » est actuellement connecté à la place des " +
+                        "HIFIMAN Svanar Wireless. Les données affichées (batterie, modes " +
+                        "d’écoute, autonomie estimée) peuvent être erronées."
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = { dismissedOtherDevice = connectedOtherDevice },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Brass,
+                        contentColor = Obsidian
+                    )
+                ) {
+                    Text("Compris")
+                }
+            }
+        )
+    }
 
     val btPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()

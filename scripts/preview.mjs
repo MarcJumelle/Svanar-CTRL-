@@ -84,7 +84,7 @@ const imagesDir = path.join(rootDir, 'src/assets/images');
 
 function findImage(prefix) {
   if (!fs.existsSync(imagesDir)) return null;
-  const match = fs.readdirSync(imagesDir).find((f) => f.startsWith(prefix) && f.endsWith('.jpg'));
+  const match = fs.readdirSync(imagesDir).find((f) => f.startsWith(prefix) && (f.endsWith('.jpg') || f.endsWith('.png')));
   return match || null;
 }
 
@@ -96,7 +96,8 @@ const escapeHtml = (value) =>
 
 function renderHtml(data) {
   const statusOk = data.missing.length === 0 && data.packageMismatches.length === 0;
-  const finalIcon = findImage('svanar_control_icon_final_v3');
+  const finalIcon = findImage('svanar_control_icon_final_v4');
+  const samsungSim = findImage('svanar_control_samsung_sim');
   const fileItems = data.files
     .filter((f) => !f.startsWith('scripts/') && !f.startsWith('src/assets/') && f !== 'package.json' && f !== 'metadata.json')
     .map((f) => `<li><code>${escapeHtml(f)}</code></li>`)
@@ -107,7 +108,7 @@ function renderHtml(data) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Svanar Control — Icône finale intégrée</title>
+  <title>Svanar Control — Icône dézoomée (One UI)</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -133,7 +134,7 @@ function renderHtml(data) {
     .muted { color: #9BA0A8; font-size: 14px; margin: 0; }
     .showcase {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 18px;
     }
     .preview-box {
@@ -147,25 +148,9 @@ function renderHtml(data) {
       justify-content: center;
       text-align: center;
     }
-    .icon-frame {
-      width: 170px;
-      height: 170px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-    .icon-frame.tiny { width: 64px; height: 64px; }
-    .icon-frame img {
-      width: 120%;
-      height: 120%;
-      object-fit: cover;
-      display: block;
-    }
     .master { width: 170px; height: 170px; border-radius: 14px; display: block; border: 1px solid rgba(255,255,255,0.12); }
-    .squircle { border-radius: 26%; }
-    .circle { border-radius: 50%; }
+    .sim { width: 170px; height: 170px; display: block; }
+    .sim.tiny { width: 64px; height: 64px; }
     .preview-box h3 { margin: 14px 0 4px; font-size: 15px; color: #E2BE7D; }
     .stats {
       display: grid;
@@ -203,38 +188,27 @@ function renderHtml(data) {
 <body>
   <main class="wrap">
     <section class="card">
-      <p class="eyebrow">HIFIMAN Svanar Wireless · Icône Android finale intégrée</p>
-      <h1>Svanar Control — Typo 2 graissée</h1>
+      <p class="eyebrow">HIFIMAN Svanar Wireless · Icône dézoomée (74 %)</p>
+      <h1>Svanar Control — Calibré pour One UI</h1>
       <p class="muted">
-        Intégrée dans <code>ic_launcher_art.jpg</code>, <code>ic_launcher.xml</code>, <code>ic_launcher_round.xml</code>
-        et les icônes de secours <code>mipmap-xxxhdpi</code>.
+        Logo dézoomé proprement sur fond papier sans bordure pour que <strong>SVANAR</strong> et
+        <strong>CONTROL</strong> restent entièrement lisibles sur Samsung One UI et lanceurs ronds.
       </p>
       <div class="showcase" style="margin-top: 18px;">
         <div class="preview-box">
-          ${finalIcon ? `<img class="master" src="/preview-assets/${encodeURIComponent(finalIcon)}" alt="Master icône Svanar Control" />` : ''}
+          ${finalIcon ? `<img class="master" src="/preview-assets/${encodeURIComponent(finalIcon)}" alt="Master icône Svanar Control dézoomé" />` : ''}
           <h3>Master 1024×1024</h3>
-          <p class="muted">Croquis B + typo bold bicolore.</p>
+          <p class="muted">Marge adaptative élargie.</p>
         </div>
         <div class="preview-box">
-          <div class="icon-frame squircle">
-            ${finalIcon ? `<img src="/preview-assets/${encodeURIComponent(finalIcon)}" alt="Aperçu squircle Samsung One UI" />` : ''}
-          </div>
-          <h3>Samsung One UI</h3>
-          <p class="muted">Format squircle adaptatif.</p>
+          ${samsungSim ? `<img class="sim" src="/preview-assets/${encodeURIComponent(samsungSim)}" alt="Simulation crop Samsung One UI" />` : ''}
+          <h3>Simulation One UI</h3>
+          <p class="muted">Crop 690×690 identique au téléphone.</p>
         </div>
         <div class="preview-box">
-          <div class="icon-frame circle">
-            ${finalIcon ? `<img src="/preview-assets/${encodeURIComponent(finalIcon)}" alt="Aperçu rond Android" />` : ''}
-          </div>
-          <h3>Android rond</h3>
-          <p class="muted">Aucune lettre rognée.</p>
-        </div>
-        <div class="preview-box">
-          <div class="icon-frame squircle tiny">
-            ${finalIcon ? `<img src="/preview-assets/${encodeURIComponent(finalIcon)}" alt="Test lisibilité 64px" />` : ''}
-          </div>
+          ${samsungSim ? `<img class="sim tiny" src="/preview-assets/${encodeURIComponent(samsungSim)}" alt="Simulation 64px" />` : ''}
           <h3>Taille réelle (64 px)</h3>
-          <p class="muted">Lisibilité sur l’écran d’accueil.</p>
+          <p class="muted">SVANAR et CONTROL lisibles en entier.</p>
         </div>
       </div>
     </section>
@@ -284,8 +258,9 @@ const server = http.createServer((req, res) => {
   if (req.url && req.url.startsWith('/preview-assets/')) {
     const fileName = path.basename(decodeURIComponent(req.url.replace('/preview-assets/', '')));
     const target = path.join(imagesDir, fileName);
-    if (fs.existsSync(target) && fileName.endsWith('.jpg')) {
-      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-cache' });
+    if (fs.existsSync(target) && (fileName.endsWith('.jpg') || fileName.endsWith('.png'))) {
+      const contentType = fileName.endsWith('.png') ? 'image/png' : 'image/jpeg';
+      res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': 'no-cache' });
       fs.createReadStream(target).pipe(res);
       return;
     }
