@@ -14,7 +14,6 @@ data class PersistedSettings(
     val activePresetId: String = "neutral",
     val listeningMode: ListeningMode = ListeningMode.HIFI,
     val manualBatteryPercent: Int = 100,
-    val caseChargesRemaining: Int = 3,
     val customPresets: List<EqPreset> = emptyList()
 )
 
@@ -33,7 +32,6 @@ class SvanarRepository(context: Context) {
             activePresetId = prefs.getString(KEY_PRESET_ID, "neutral") ?: "neutral",
             listeningMode = ListeningMode.fromId(prefs.getString(KEY_MODE, ListeningMode.HIFI.id)),
             manualBatteryPercent = prefs.getInt(KEY_BATTERY, 100).coerceIn(0, 100),
-            caseChargesRemaining = prefs.getInt(KEY_CASE_CHARGES, 3).coerceIn(0, 3),
             customPresets = loadCustomPresets()
         )
     }
@@ -48,7 +46,6 @@ class SvanarRepository(context: Context) {
             .putString(KEY_PRESET_ID, settings.activePresetId)
             .putString(KEY_MODE, settings.listeningMode.id)
             .putInt(KEY_BATTERY, settings.manualBatteryPercent)
-            .putInt(KEY_CASE_CHARGES, settings.caseChargesRemaining)
             .putString(KEY_CUSTOM_PRESETS, serializeCustomPresets(settings.customPresets))
             .apply()
     }
@@ -121,7 +118,6 @@ class SvanarRepository(context: Context) {
         private const val KEY_PRESET_ID = "active_preset_id"
         private const val KEY_MODE = "listening_mode"
         private const val KEY_BATTERY = "manual_battery_pct"
-        private const val KEY_CASE_CHARGES = "case_charges_remaining"
         private const val KEY_CUSTOM_PRESETS = "custom_presets"
     }
 }

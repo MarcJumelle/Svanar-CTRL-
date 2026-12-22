@@ -63,12 +63,7 @@ object SvanarSpecs {
         SvanarSpec("Autonomie Hi-Fi", "Jusqu’à 4 h"),
         SvanarSpec("Autonomie ANC", "Jusqu’à 6 h"),
         SvanarSpec("Autonomie Transparence", "Jusqu’à 7 h"),
-        SvanarSpec("Temps de charge", "1 h / 3 h", "Écouteurs / boîtier triangulaire"),
-        SvanarSpec("Étanchéité", "IPX5"),
-        SvanarSpec(
-            "App constructeur",
-            "Aucune (1re gén.)",
-            "HIFIMAN Smart est réservée à la 2e génération (Svanar Wireless II)"
-        )
+        SvanarSpec("Temps de charge", "1 h / 3 h", "Écouteurs / boîtier"),
+        SvanarSpec("Étanchéité", "IPX5")
     )
 }

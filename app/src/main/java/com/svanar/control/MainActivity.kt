@@ -150,9 +150,7 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
                     onToggleEqService = viewModel::setEqServiceEnabled,
                     onToggleAutoSvanar = viewModel::setAutoEnableOnSvanar,
                     onSelectMode = viewModel::setListeningMode,
-                    onSetManualBattery = viewModel::setManualBattery,
-                    onRechargeFromCase = viewModel::rechargeFromCase,
-                    onResetCaseFull = viewModel::resetCaseFull
+                    onSetManualBattery = viewModel::setManualBattery
                 )
 
                 SvanarTab.EQUALIZER -> EqualizerScreen(
@@ -168,7 +166,7 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
                 )
 
                 SvanarTab.GESTURES -> GesturesScreen()
-                SvanarTab.SPECS -> SpecsScreen()
+                SvanarTab.SPECS -> SpecsScreen(bluetoothStatus = bluetoothStatus)
             }
         }
     }

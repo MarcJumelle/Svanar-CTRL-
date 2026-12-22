@@ -59,9 +59,7 @@ fun ControlScreen(
     onToggleEqService: (Boolean) -> Unit,
     onToggleAutoSvanar: (Boolean) -> Unit,
     onSelectMode: (ListeningMode) -> Unit,
-    onSetManualBattery: (Int) -> Unit,
-    onRechargeFromCase: () -> Unit,
-    onResetCaseFull: () -> Unit
+    onSetManualBattery: (Int) -> Unit
 ) {
     val scrollState = rememberScrollState()
     val effectiveBattery = bluetoothStatus.batteryPercent ?: settings.manualBatteryPercent
@@ -316,31 +314,78 @@ fun ControlScreen(
                         colors = SliderDefaults.colors(thumbColor = Brass, activeTrackColor = Brass)
                     )
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(14.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Button(
-                        onClick = onRechargeFromCase,
-                        colors = ButtonDefaults.buttonColors(containerColor = Brass, contentColor = Obsidian),
-                        shape = RoundedCornerShape(12.dp),
+                    BatteryTile(
+                        label = "Gauche",
+                        percent = bluetoothStatus.leftBatteryPercent,
                         modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Recharger (${settings.caseChargesRemaining}/3)", fontWeight = FontWeight.SemiBold)
-                    }
-                    OutlinedButton(
-                        onClick = onResetCaseFull,
-                        border = BorderStroke(1.dp, Hairline),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Boîtier plein", color = Ivory)
-                    }
+                    )
+                    BatteryTile(
+                        label = "Droit",
+                        percent = bluetoothStatus.rightBatteryPercent,
+                        modifier = Modifier.weight(1f)
+                    )
+                    BatteryTile(
+                        label = "Boîtier",
+                        percent = bluetoothStatus.caseBatteryPercent,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (
+                    bluetoothStatus.leftBatteryPercent == null &&
+                    bluetoothStatus.rightBatteryPercent == null &&
+                    bluetoothStatus.caseBatteryPercent == null
+                ) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Niveau séparé non transmis par le firmware Bluetooth (HFP global uniquement).",
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun BatteryTile(
+    label: String,
+    percent: Int?,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = Obsidian,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, Hairline),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = percent?.let { "$it %" } ?: "—",
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
+                color = when {
+                    percent == null -> Titanium
+                    percent <= 20 -> AlertCoral
+                    else -> Ivory
+                },
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
     }
 }
 

@@ -16,7 +16,7 @@ enum class ListeningMode(
         label = "Hi-Fi",
         maxHours = 4f,
         summary = "DAC R2R Himalaya et amplification dédiée actifs à pleine puissance.",
-        hardwareHint = "Mode par défaut à la sortie du boîtier triangulaire."
+        hardwareHint = "Mode par défaut à la sortie du boîtier."
     ),
     ANC(
         id = "anc",

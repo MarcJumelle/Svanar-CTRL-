@@ -77,19 +77,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         updateSettings { copy(manualBatteryPercent = percent.coerceIn(0, 100)) }
     }
 
-    fun rechargeFromCase() {
-        updateSettings {
-            copy(
-                manualBatteryPercent = 100,
-                caseChargesRemaining = (caseChargesRemaining - 1).coerceAtLeast(0)
-            )
-        }
-    }
-
-    fun resetCaseFull() {
-        updateSettings { copy(manualBatteryPercent = 100, caseChargesRemaining = 3) }
-    }
-
     fun setEqServiceEnabled(enabled: Boolean) {
         updateSettings { copy(eqServiceEnabled = enabled) }
         if (enabled) {

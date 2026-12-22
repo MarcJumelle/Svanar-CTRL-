@@ -13,9 +13,8 @@
 | Autonomie Hi-Fi | Jusqu’à `4 h` |
 | Autonomie ANC | Jusqu’à `6 h` |
 | Autonomie Transparence | Jusqu’à `7 h` |
-| Temps de charge | `~1 h` (écouteurs) / `~3 h` (boîtier triangulaire) |
+| Temps de charge | `~1 h` (écouteurs) / `~3 h` (boîtier) |
 | Étanchéité | `IPX5` |
-| Application officielle | Aucune (*HIFIMAN Smart* est dédiée à la 2e gén. *Svanar Wireless II*) |
 
 ## Commandes tactiles officielles
 
