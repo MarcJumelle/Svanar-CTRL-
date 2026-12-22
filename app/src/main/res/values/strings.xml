@@ -6,4 +6,6 @@
     <string name="notification_title">Svanar Control actif</string>
     <string name="notification_text_global">Égaliseur global actif</string>
     <string name="notification_text_bypass">Égaliseur en pause (contourné)</string>
+    <string name="tile_label">Svanar EQ</string>
+    <string name="widget_description">Active ou coupe l’égaliseur Svanar et affiche le profil et la batterie.</string>
 </resources>

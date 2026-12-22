@@ -98,7 +98,7 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.refreshMediaAccess()
+                viewModel.reloadFromStorage()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -127,6 +127,7 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
             }
         }
     ) { innerPadding ->
+        val activeAudioApps = (playingApps + audioState.attachedAppNames).distinct()
         Box(modifier = Modifier.padding(innerPadding)) {
             when (currentTab) {
                 SvanarTab.CONTROL -> ControlScreen(
@@ -156,13 +157,24 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
                 SvanarTab.EQUALIZER -> EqualizerScreen(
                     settings = settings,
                     presets = viewModel.allPresets(),
+                    activeAudioApps = activeAudioApps,
+                    onSetEqMode = viewModel::setEqMode,
                     onToggleBypass = viewModel::setBypass,
                     onApplyPreset = viewModel::applyPreset,
                     onSetBand = viewModel::setBandGain,
                     onSetPreamp = viewModel::setPreamp,
+                    onSetPeqPreamp = viewModel::setPeqPreamp,
+                    onUpdatePeqBand = viewModel::updatePeqBand,
+                    onAddPeqBand = viewModel::addPeqBand,
+                    onRemovePeqBand = viewModel::removePeqBand,
+                    onResetPeqBands = viewModel::resetPeqBands,
+                    onImportAutoEqUri = viewModel::importAutoEqFromUri,
+                    onImportAutoEqClipboard = viewModel::importAutoEqFromClipboard,
                     onSaveCustomPreset = viewModel::saveCustomPreset,
                     onDeleteCustomPreset = viewModel::deleteCustomPreset,
-                    onCopyWavelet = { viewModel.copyWaveletExport() }
+                    onSetAutoPresetForApp = viewModel::setAutoPresetForApp,
+                    onCopyWavelet = { viewModel.copyWaveletExport() },
+                    onCopyApo = { viewModel.copyEqualizerApoExport() }
                 )
 
                 SvanarTab.GESTURES -> GesturesScreen()

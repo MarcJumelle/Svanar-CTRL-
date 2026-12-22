@@ -18,10 +18,19 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.svanar.control.MainActivity
 import com.svanar.control.R
+import com.svanar.control.data.AutoPresetMatcher
+import com.svanar.control.data.EqMode
 import com.svanar.control.data.SvanarRepository
+import com.svanar.control.quicksettings.SvanarTileService
+import com.svanar.control.widget.SvanarWidgetProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 data class AudioEngineState(
     val isRunning: Boolean = false,
@@ -31,13 +40,16 @@ data class AudioEngineState(
 
 /**
  * Foreground Service keeping the DynamicsProcessing 10-band EQ attached to
- * active app audio sessions and the global audio output mix.
+ * active app audio sessions and the global audio output mix, and switching EQ
+ * presets automatically per playing app even in the background.
  */
 class SvanarAudioService : Service() {
     private val eqController = DynamicsEqController()
     private val appNameBySession = mutableMapOf<Int, String>()
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var repository: SvanarRepository
     private var receiverRegistered = false
+    private var lastAutoMatchedApp: String? = null
 
     private val sessionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -51,7 +63,9 @@ class SvanarAudioService : Service() {
                 AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION -> {
                     if (eqController.attachSession(sessionId)) {
                         appNameBySession[sessionId] = appName
+                        recordKnownApp(appName)
                         publishState()
+                        evaluateAutoPreset((SvanarMediaListenerService.playingApps.value + appName).distinct())
                     }
                 }
 
@@ -69,6 +83,7 @@ class SvanarAudioService : Service() {
         repository = SvanarRepository(applicationContext)
         createNotificationChannel()
         registerSessionReceiver()
+        observePlayingApps()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -92,6 +107,7 @@ class SvanarAudioService : Service() {
     }
 
     override fun onDestroy() {
+        serviceScope.cancel()
         unregisterSessionReceiver()
         eqController.releaseAll()
         appNameBySession.clear()
@@ -100,6 +116,63 @@ class SvanarAudioService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun observePlayingApps() {
+        serviceScope.launch {
+            SvanarMediaListenerService.playingApps.collect { apps ->
+                apps.forEach { recordKnownApp(it) }
+                evaluateAutoPreset(apps)
+            }
+        }
+    }
+
+    private fun recordKnownApp(appName: String) {
+        if (appName.isBlank()) return
+        val settings = repository.load()
+        if (appName !in settings.knownAudioApps) {
+            repository.save(settings.copy(knownAudioApps = (settings.knownAudioApps + appName).take(20)))
+        }
+    }
+
+    private fun evaluateAutoPreset(playingApps: List<String>) {
+        if (playingApps.isEmpty()) {
+            lastAutoMatchedApp = null
+            return
+        }
+        val settings = repository.load()
+        val presets = settings.allPresets()
+        val matched = AutoPresetMatcher.resolvePresetId(
+            playingApps = playingApps,
+            rules = settings.autoPresetByApp,
+            availablePresetIds = presets.map { it.id }.toSet()
+        ) ?: return
+
+        val (appName, targetPresetId) = matched
+        if (appName == lastAutoMatchedApp) return
+        lastAutoMatchedApp = appName
+
+        val preset = presets.firstOrNull { it.id == targetPresetId } ?: return
+        if (settings.eqMode != EqMode.GRAPHIC || settings.activePresetId != preset.id) {
+            val updated = settings.copy(
+                eqMode = EqMode.GRAPHIC,
+                gains = preset.gains,
+                preampDb = preset.preampDb,
+                activePresetId = preset.id,
+                bypass = false
+            )
+            repository.save(updated)
+            eqController.updateSettings(
+                eqMode = updated.eqMode,
+                gains = updated.gains,
+                preampDb = updated.preampDb,
+                peqBands = updated.peqBands,
+                peqPreampDb = updated.peqPreampDb,
+                bypass = updated.bypass
+            )
+            SvanarWidgetProvider.updateAll(applicationContext)
+            SvanarTileService.requestUpdate(applicationContext)
+        }
+    }
 
     private fun startForegroundInternal() {
         val notification = buildNotification()
@@ -112,6 +185,7 @@ class SvanarAudioService : Service() {
     }
 
     private fun stopForegroundAndRelease() {
+        serviceScope.cancel()
         unregisterSessionReceiver()
         eqController.releaseAll()
         appNameBySession.clear()
@@ -122,7 +196,14 @@ class SvanarAudioService : Service() {
 
     private fun applyStoredSettings() {
         val settings = repository.load()
-        eqController.updateSettings(settings.gains, settings.preampDb, settings.bypass)
+        eqController.updateSettings(
+            eqMode = settings.eqMode,
+            gains = settings.gains,
+            preampDb = settings.preampDb,
+            peqBands = settings.peqBands,
+            peqPreampDb = settings.peqPreampDb,
+            bypass = settings.bypass
+        )
 
         val attachedGlobal = eqController.attachSession(GLOBAL_SESSION_ID)
         val error = if (!attachedGlobal && appNameBySession.isEmpty()) {
@@ -134,6 +215,8 @@ class SvanarAudioService : Service() {
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.notify(NOTIFICATION_ID, buildNotification(settings.bypass))
 
+        SvanarWidgetProvider.updateAll(applicationContext)
+        SvanarTileService.requestUpdate(applicationContext)
         publishState(error)
     }
 

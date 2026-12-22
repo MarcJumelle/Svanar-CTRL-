@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/app_name"
+            android:textColor="#E2BE7D"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/widget_preset"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="#F4F2EE"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_battery"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="12dp"
+        android:fontFamily="monospace"
+        android:text="—"
+        android:textColor="#9BA0A8"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/widget_toggle"
+        android:layout_width="56dp"
+        android:layout_height="36dp"
+        android:background="@drawable/widget_btn_on"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:text="ON"
+        android:textColor="#0E0F11"
+        android:textSize="12sp" />
+
+</LinearLayout>

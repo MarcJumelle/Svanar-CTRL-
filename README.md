@@ -6,8 +6,11 @@ Elle fournit un **égaliseur global 10 bandes** compatible avec toutes vos appli
 
 ## Fonctionnalités
 
-- **Égaliseur global (`DynamicsProcessing`)** : 10 bandes (`32 Hz` à `16 kHz`, `±12 dB`), préamplificateur (`±6 dB`), limiteur anti-écrêtage, contournement instantané A/B et attachement automatique à la sortie globale et aux sessions audio actives.
+- **Égaliseur global (`DynamicsProcessing`)** : mode **10 bandes** (`32 Hz` à `16 kHz`, `±12 dB`) ou **paramétrique (PEQ)** avec courbe en direct, filtres *Low Shelf / Peak / High Shelf* (Fréquence, Gain, Q), rendu ISO 31 bandes, préamplificateur, limiteur anti-écrêtage et contournement A/B.
+- **Import / Export AutoEQ & Wavelet** : import direct d’un fichier `.txt` AutoEQ / Equalizer APO (ou collage depuis le presse-papiers), profils personnalisés et export Wavelet / Equalizer APO.
 - **Détection des apps en lecture** : affiche le nom réel de l’application qui diffuse de la musique (via `MediaSessionManager` et `ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION`), et reste vide lorsqu’aucune lecture n’est en cours.
+- **Profil EQ automatique par application** : associez un préréglage spécifique à chaque application audio détectée pour basculer automatiquement en arrière-plan.
+- **Tuile rapide & widget d’écran d’accueil** : activez ou coupez l’EQ global depuis les paramètres rapides Android (`Svanar EQ`) ou le widget compact affichant le profil actif et la batterie réelle.
 - **Détection Bluetooth & batterie réelle** : repère automatiquement les *Svanar Wireless*, affiche le pourcentage de batterie HFP signalé par Android et active l’EQ au branchement.
 - **Préréglages & export AutoEQ / Wavelet** : 6 profils calibrés, sauvegarde de profils personnels et copie directe au format `GraphicEQ:`.
 - **Guide des commandes tactiles & fiche technique** : aide-mémoire officiel 1re génération et procédure de réinitialisation Bluetooth.

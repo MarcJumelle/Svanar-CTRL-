@@ -80,6 +80,13 @@ if (isCheckOnly) {
 }
 
 const port = Number(process.env.PORT) || 3000;
+const imagesDir = path.join(rootDir, 'src/assets/images');
+
+function findImage(prefix) {
+  if (!fs.existsSync(imagesDir)) return null;
+  const match = fs.readdirSync(imagesDir).find((f) => f.startsWith(prefix) && f.endsWith('.jpg'));
+  return match || null;
+}
 
 const escapeHtml = (value) =>
   String(value)
@@ -89,8 +96,9 @@ const escapeHtml = (value) =>
 
 function renderHtml(data) {
   const statusOk = data.missing.length === 0 && data.packageMismatches.length === 0;
+  const finalIcon = findImage('svanar_control_icon_final_v3');
   const fileItems = data.files
-    .filter((f) => !f.startsWith('scripts/') && f !== 'package.json' && f !== 'metadata.json')
+    .filter((f) => !f.startsWith('scripts/') && !f.startsWith('src/assets/') && f !== 'package.json' && f !== 'metadata.json')
     .map((f) => `<li><code>${escapeHtml(f)}</code></li>`)
     .join('\n');
 
@@ -99,7 +107,7 @@ function renderHtml(data) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Svanar Control — Dépôt Android prêt pour GitHub Actions</title>
+  <title>Svanar Control — Icône finale intégrée</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -111,18 +119,54 @@ function renderHtml(data) {
       line-height: 1.55;
       padding: 24px 16px 48px;
     }
-    .wrap { max-width: 820px; margin: 0 auto; }
+    .wrap { max-width: 960px; margin: 0 auto; }
     .card {
       background: #16181B;
       border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 24px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
     h1 { margin: 4px 0 8px; font-size: 26px; letter-spacing: -0.02em; }
-    h2 { margin: 0 0 12px; font-size: 16px; color: #F4F2EE; }
+    h2 { margin: 0 0 10px; font-size: 18px; color: #F4F2EE; }
     .eyebrow { color: #E2BE7D; font-size: 12px; font-weight: 600; margin: 0; }
     .muted { color: #9BA0A8; font-size: 14px; margin: 0; }
+    .showcase {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+    }
+    .preview-box {
+      background: #0E0F11;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .icon-frame {
+      width: 170px;
+      height: 170px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .icon-frame.tiny { width: 64px; height: 64px; }
+    .icon-frame img {
+      width: 120%;
+      height: 120%;
+      object-fit: cover;
+      display: block;
+    }
+    .master { width: 170px; height: 170px; border-radius: 14px; display: block; border: 1px solid rgba(255,255,255,0.12); }
+    .squircle { border-radius: 26%; }
+    .circle { border-radius: 50%; }
+    .preview-box h3 { margin: 14px 0 4px; font-size: 15px; color: #E2BE7D; }
     .stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -137,8 +181,6 @@ function renderHtml(data) {
     }
     .stat-num { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 22px; color: #D4A85C; }
     .stat-label { font-size: 12px; color: #9BA0A8; margin-top: 2px; }
-    ol { margin: 0; padding-left: 20px; color: #D7D9DE; font-size: 14px; }
-    ol li { margin-bottom: 6px; }
     .files {
       list-style: none;
       margin: 0;
@@ -146,7 +188,7 @@ function renderHtml(data) {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 6px 14px;
-      max-height: 360px;
+      max-height: 300px;
       overflow-y: auto;
     }
     code {
@@ -161,12 +203,48 @@ function renderHtml(data) {
 <body>
   <main class="wrap">
     <section class="card">
-      <p class="eyebrow">HIFIMAN Svanar Wireless · 1re génération</p>
-      <h1>Svanar Control (Projet Android)</h1>
+      <p class="eyebrow">HIFIMAN Svanar Wireless · Icône Android finale intégrée</p>
+      <h1>Svanar Control — Typo 2 graissée</h1>
       <p class="muted">
-        Ce dépôt contient l’application Android native <strong>Kotlin + Jetpack Compose</strong>
-        (EQ global via <code>DynamicsProcessing</code>, détection des apps en lecture, Bluetooth,
-        batterie HFP, tests JUnit, Android Lint et CI GitHub Actions).
+        Intégrée dans <code>ic_launcher_art.jpg</code>, <code>ic_launcher.xml</code>, <code>ic_launcher_round.xml</code>
+        et les icônes de secours <code>mipmap-xxxhdpi</code>.
+      </p>
+      <div class="showcase" style="margin-top: 18px;">
+        <div class="preview-box">
+          ${finalIcon ? `<img class="master" src="/preview-assets/${encodeURIComponent(finalIcon)}" alt="Master icône Svanar Control" />` : ''}
+          <h3>Master 1024×1024</h3>
+          <p class="muted">Croquis B + typo bold bicolore.</p>
+        </div>
+        <div class="preview-box">
+          <div class="icon-frame squircle">
+            ${finalIcon ? `<img src="/preview-assets/${encodeURIComponent(finalIcon)}" alt="Aperçu squircle Samsung One UI" />` : ''}
+          </div>
+          <h3>Samsung One UI</h3>
+          <p class="muted">Format squircle adaptatif.</p>
+        </div>
+        <div class="preview-box">
+          <div class="icon-frame circle">
+            ${finalIcon ? `<img src="/preview-assets/${encodeURIComponent(finalIcon)}" alt="Aperçu rond Android" />` : ''}
+          </div>
+          <h3>Android rond</h3>
+          <p class="muted">Aucune lettre rognée.</p>
+        </div>
+        <div class="preview-box">
+          <div class="icon-frame squircle tiny">
+            ${finalIcon ? `<img src="/preview-assets/${encodeURIComponent(finalIcon)}" alt="Test lisibilité 64px" />` : ''}
+          </div>
+          <h3>Taille réelle (64 px)</h3>
+          <p class="muted">Lisibilité sur l’écran d’accueil.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>État du projet Android</h2>
+      <p class="muted">
+        Inclut désormais les idées <strong>1 (Profil EQ auto par app)</strong>,
+        <strong>2 (Tuile rapide Quick Settings & Widget)</strong> et
+        <strong>3 (Égaliseur paramétrique PEQ & import AutoEQ .txt)</strong>.
       </p>
       <div class="stats">
         <div class="stat">
@@ -189,15 +267,6 @@ function renderHtml(data) {
     </section>
 
     <section class="card">
-      <h2>Générer l’APK sur GitHub</h2>
-      <ol>
-        <li>Poussez ce dépôt sur GitHub (ou utilisez le bouton GitHub d’AI Studio).</li>
-        <li>Ouvrez l’onglet <strong>Actions</strong> : le workflow <code>android-ci.yml</code> lance les tests, Android Lint et compile les APK.</li>
-        <li>Téléchargez l’artifact <code>svanar-control-debug-apk</code> puis installez <code>app-debug.apk</code> sur votre téléphone Android.</li>
-      </ol>
-    </section>
-
-    <section class="card">
       <h2>Fichiers du projet Android</h2>
       <ul class="files">${fileItems}</ul>
     </section>
@@ -210,6 +279,18 @@ const server = http.createServer((req, res) => {
   if (req.url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ ok: true, project: 'svanar-control-android' }));
+    return;
+  }
+  if (req.url && req.url.startsWith('/preview-assets/')) {
+    const fileName = path.basename(decodeURIComponent(req.url.replace('/preview-assets/', '')));
+    const target = path.join(imagesDir, fileName);
+    if (fs.existsSync(target) && fileName.endsWith('.jpg')) {
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-cache' });
+      fs.createReadStream(target).pipe(res);
+      return;
+    }
+    res.writeHead(404);
+    res.end('Not found');
     return;
   }
   const latest = inspectProject();
