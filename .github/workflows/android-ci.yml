@@ -120,13 +120,13 @@ jobs:
 
     steps:
       - name: Download Debug APK
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: svanar-control-debug-apk
           path: artifacts/debug
 
       - name: Download Release APK
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: svanar-control-release-apk
           path: artifacts/release
