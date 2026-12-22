@@ -1,0 +1,6 @@
+{
+  "name": "Svanar Control",
+  "description": "Compagnon mobile et égaliseur audiophile pour écouteurs HIFIMAN Svanar Wireless (1re génération).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
