@@ -12,6 +12,8 @@
     <string name="dialog_confirm_ok">Got it</string>
     <string name="unknown_bluetooth_device">Bluetooth audio device</string>
     <string name="unknown_device_fallback">Unknown Bluetooth device</string>
+    <string name="lang_system">Automatic (system)</string>
+    <string name="lang_selector_cd">Change language</string>
 
     <!-- Notifications, Tile & Widget -->
     <string name="notification_channel_name">Svanar EQ Engine</string>

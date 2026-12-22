@@ -21,6 +21,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.svanar.control.R
 import com.svanar.control.data.ListeningMode
+import com.svanar.control.ui.AppLocaleManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -261,7 +262,7 @@ class SvanarBluetoothMonitor(private val context: Context) {
             hasPermission = true,
             isConnected = true,
             isSvanar = svanar != null,
-            deviceName = name ?: context.getString(R.string.unknown_bluetooth_device),
+            deviceName = name ?: AppLocaleManager.localizedContext(context).getString(R.string.unknown_bluetooth_device),
             batteryPercent = readBatteryLevel(target),
             leftBatteryPercent = readMetadataBattery(target, METADATA_UNTETHERED_LEFT_BATTERY),
             rightBatteryPercent = readMetadataBattery(target, METADATA_UNTETHERED_RIGHT_BATTERY),

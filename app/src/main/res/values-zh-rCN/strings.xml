@@ -12,6 +12,8 @@
     <string name="dialog_confirm_ok">知道了</string>
     <string name="unknown_bluetooth_device">蓝牙音频设备</string>
     <string name="unknown_device_fallback">未知蓝牙设备</string>
+    <string name="lang_system">跟随系统</string>
+    <string name="lang_selector_cd">切换语言</string>
 
     <!-- Notifications, Tile & Widget -->
     <string name="notification_channel_name">Svanar 均衡器引擎</string>

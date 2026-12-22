@@ -162,9 +162,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         evaluateBatteryAlert(bluetoothMonitor.status.value)
     }
 
+    fun setLanguage(language: AppLanguage) {
+        if (_settings.value.languageTag == language.tag) return
+        updateSettings { copy(languageTag = language.tag) }
+        AppLocaleManager.resolveLocale(language.tag).also { java.util.Locale.setDefault(it) }
+        if (_settings.value.eqServiceEnabled) {
+            SvanarAudioService.startOrUpdate(appContext, SvanarAudioService.ACTION_UPDATE_SETTINGS)
+        }
+        syncSurfaces()
+    }
+
     fun allPresets(): List<EqPreset> = _settings.value.allPresets()
 
-    fun activePresetName(): String = _settings.value.localizedActivePresetName(appContext)
+    fun activePresetName(): String = _settings.value.localizedActivePresetName(localizedContext())
 
     fun setListeningMode(mode: ListeningMode) {
         updateSettings { copy(listeningMode = mode) }
@@ -279,37 +289,40 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun importAutoEqFromUri(uri: Uri): String {
+        val loc = localizedContext()
         return try {
             val raw = appContext.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                ?: return appContext.getString(R.string.autoeq_file_unreadable)
+                ?: return loc.getString(R.string.autoeq_file_unreadable)
             val displayName = resolveDisplayName(uri)
                 ?.removeSuffix(".txt")
                 ?.removeSuffix(".TXT")
                 ?.take(28)
                 ?.takeIf { it.isNotBlank() }
-                ?: appContext.getString(R.string.autoeq_imported_name)
+                ?: loc.getString(R.string.autoeq_imported_name)
             importAutoEqText(raw, displayName)
         } catch (e: Exception) {
-            appContext.getString(
+            loc.getString(
                 R.string.autoeq_read_error,
-                e.message ?: appContext.getString(R.string.autoeq_invalid_file)
+                e.message ?: loc.getString(R.string.autoeq_invalid_file)
             )
         }
     }
 
     fun importAutoEqFromClipboard(): String {
+        val loc = localizedContext()
         val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val text = clipboard.primaryClip?.getItemAt(0)?.coerceToText(appContext)?.toString().orEmpty()
         if (text.isBlank()) {
-            return appContext.getString(R.string.autoeq_clipboard_empty)
+            return loc.getString(R.string.autoeq_clipboard_empty)
         }
-        return importAutoEqText(text, appContext.getString(R.string.autoeq_pasted_name))
+        return importAutoEqText(text, loc.getString(R.string.autoeq_pasted_name))
     }
 
     fun importAutoEqText(
         rawText: String,
-        profileName: String = appContext.getString(R.string.autoeq_imported_name)
+        profileName: String = localizedContext().getString(R.string.autoeq_imported_name)
     ): String {
+        val loc = localizedContext()
         return when (val result = AutoEqParser.parse(rawText)) {
             is AutoEqImportResult.Parametric -> {
                 updateSettingsAndSyncAudio {
@@ -322,11 +335,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
                 val skippedNote = if (result.skippedLines > 0) {
-                    appContext.getString(R.string.autoeq_peq_skipped_suffix, result.skippedLines)
+                    loc.getString(R.string.autoeq_peq_skipped_suffix, result.skippedLines)
                 } else {
                     ""
                 }
-                appContext.getString(R.string.autoeq_peq_imported, result.bands.size, skippedNote)
+                loc.getString(R.string.autoeq_peq_imported, result.bands.size, skippedNote)
             }
 
             is AutoEqImportResult.Graphic -> {
@@ -339,10 +352,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         bypass = false
                     )
                 }
-                appContext.getString(R.string.autoeq_graphic_imported)
+                loc.getString(R.string.autoeq_graphic_imported)
             }
 
-            is AutoEqImportResult.Error -> result.reason.localizedMessage(appContext)
+            is AutoEqImportResult.Error -> result.reason.localizedMessage(loc)
         }
     }
 
@@ -500,6 +513,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
+
+    private fun localizedContext(): Context = AppLocaleManager.localizedContext(appContext)
 
     private fun syncSurfaces() {
         SvanarWidgetProvider.updateAll(appContext)

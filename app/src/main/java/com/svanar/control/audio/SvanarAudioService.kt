@@ -22,6 +22,7 @@ import com.svanar.control.data.AutoPresetMatcher
 import com.svanar.control.data.EqMode
 import com.svanar.control.data.SvanarRepository
 import com.svanar.control.quicksettings.SvanarTileService
+import com.svanar.control.ui.AppLocaleManager
 import com.svanar.control.widget.SvanarWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,12 +95,15 @@ class SvanarAudioService : Service() {
             }
 
             ACTION_UPDATE_SETTINGS -> {
+                val settings = repository.load()
+                createNotificationChannel()
+                startForegroundInternal(settings.bypass)
                 applyStoredSettings()
-                startForegroundInternal()
             }
 
             else -> {
-                startForegroundInternal()
+                createNotificationChannel()
+                startForegroundInternal(repository.load().bypass)
                 applyStoredSettings()
             }
         }
@@ -174,8 +178,8 @@ class SvanarAudioService : Service() {
         }
     }
 
-    private fun startForegroundInternal() {
-        val notification = buildNotification()
+    private fun startForegroundInternal(bypass: Boolean = false) {
+        val notification = buildNotification(bypass)
         val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
         } else {
@@ -207,7 +211,7 @@ class SvanarAudioService : Service() {
 
         val attachedGlobal = eqController.attachSession(GLOBAL_SESSION_ID)
         val error = if (!attachedGlobal && appNameBySession.isEmpty()) {
-            getString(R.string.audio_error_global_restricted)
+            AppLocaleManager.localizedContext(this).getString(R.string.audio_error_global_restricted)
         } else {
             null
         }
@@ -250,12 +254,13 @@ class SvanarAudioService : Service() {
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val loc = AppLocaleManager.localizedContext(this)
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                getString(R.string.notification_channel_name),
+                loc.getString(R.string.notification_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = getString(R.string.notification_channel_desc)
+                description = loc.getString(R.string.notification_channel_desc)
                 setShowBadge(false)
             }
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -264,6 +269,7 @@ class SvanarAudioService : Service() {
     }
 
     private fun buildNotification(bypass: Boolean = false): Notification {
+        val loc = AppLocaleManager.localizedContext(this)
         val openIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -274,14 +280,14 @@ class SvanarAudioService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val contentText = if (bypass) {
-            getString(R.string.notification_text_bypass)
+            loc.getString(R.string.notification_text_bypass)
         } else {
-            getString(R.string.notification_text_global)
+            loc.getString(R.string.notification_text_global)
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_eq)
-            .setContentTitle(getString(R.string.notification_title))
+            .setContentTitle(loc.getString(R.string.notification_title))
             .setContentText(contentText)
             .setContentIntent(pendingIntent)
             .setOngoing(true)

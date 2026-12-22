@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import com.svanar.control.MainActivity
 import com.svanar.control.R
 import com.svanar.control.data.ListeningMode
+import com.svanar.control.ui.AppLocaleManager
 import com.svanar.control.ui.formatDurationLocalized
 import com.svanar.control.ui.localizedLabel
 
@@ -40,7 +41,8 @@ object BatteryAlertNotifier {
         mode: ListeningMode
     ): Boolean {
         if (!hasNotificationPermission(context)) return false
-        ensureChannel(context)
+        val loc = AppLocaleManager.localizedContext(context)
+        ensureChannel(context, loc)
 
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -53,12 +55,12 @@ object BatteryAlertNotifier {
         )
 
         val remainingMinutes = mode.estimateRemainingMinutes(percent)
-        val durationText = formatDurationLocalized(context, remainingMinutes)
-        val title = context.getString(R.string.battery_alert_title, percent)
-        val body = context.getString(
+        val durationText = formatDurationLocalized(loc, remainingMinutes)
+        val title = loc.getString(R.string.battery_alert_title, percent)
+        val body = loc.getString(
             R.string.battery_alert_body,
             durationText,
-            mode.localizedLabel(context)
+            mode.localizedLabel(loc)
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -85,14 +87,14 @@ object BatteryAlertNotifier {
         manager.cancel(NOTIFICATION_ID)
     }
 
-    private fun ensureChannel(context: Context) {
+    private fun ensureChannel(context: Context, loc: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                context.getString(R.string.battery_alert_channel_name),
+                loc.getString(R.string.battery_alert_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = context.getString(R.string.battery_alert_channel_desc)
+                description = loc.getString(R.string.battery_alert_channel_desc)
             }
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)

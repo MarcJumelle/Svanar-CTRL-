@@ -12,6 +12,8 @@
     <string name="dialog_confirm_ok">Compris</string>
     <string name="unknown_bluetooth_device">Périphérique audio Bluetooth</string>
     <string name="unknown_device_fallback">Appareil Bluetooth inconnu</string>
+    <string name="lang_system">Automatique (système)</string>
+    <string name="lang_selector_cd">Changer de langue</string>
 
     <!-- Notifications, Tile & Widget -->
     <string name="notification_channel_name">Moteur EQ Svanar</string>

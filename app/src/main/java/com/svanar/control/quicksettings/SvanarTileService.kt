@@ -8,6 +8,7 @@ import android.service.quicksettings.TileService
 import com.svanar.control.R
 import com.svanar.control.audio.SvanarAudioService
 import com.svanar.control.data.SvanarRepository
+import com.svanar.control.ui.AppLocaleManager
 import com.svanar.control.ui.localizedActivePresetName
 import com.svanar.control.widget.SvanarWidgetProvider
 
@@ -43,16 +44,17 @@ class SvanarTileService : TileService() {
 
     private fun refreshTile() {
         val tile = qsTile ?: return
+        val loc = AppLocaleManager.localizedContext(this)
         val settings = SvanarRepository(applicationContext).load()
         val active = settings.eqServiceEnabled && !settings.bypass
 
         tile.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = getString(R.string.tile_label)
+        tile.label = loc.getString(R.string.tile_label)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = if (active) {
-                settings.localizedActivePresetName(applicationContext)
+                settings.localizedActivePresetName(loc)
             } else {
-                getString(R.string.eq_status_paused)
+                loc.getString(R.string.eq_status_paused)
             }
         }
         tile.updateTile()

@@ -12,6 +12,8 @@
     <string name="dialog_confirm_ok">Entendido</string>
     <string name="unknown_bluetooth_device">Dispositivo de audio Bluetooth</string>
     <string name="unknown_device_fallback">Dispositivo Bluetooth desconocido</string>
+    <string name="lang_system">Automático (sistema)</string>
+    <string name="lang_selector_cd">Cambiar idioma</string>
 
     <!-- Notifications, Tile & Widget -->
     <string name="notification_channel_name">Motor EQ Svanar</string>

@@ -12,6 +12,7 @@ import com.svanar.control.R
 import com.svanar.control.audio.SvanarAudioService
 import com.svanar.control.data.SvanarRepository
 import com.svanar.control.quicksettings.SvanarTileService
+import com.svanar.control.ui.AppLocaleManager
 import com.svanar.control.ui.localizedActivePresetName
 
 /**
@@ -88,8 +89,9 @@ class SvanarWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
 
+            val loc = AppLocaleManager.localizedContext(context)
             val views = RemoteViews(context.packageName, R.layout.svanar_widget).apply {
-                setTextViewText(R.id.widget_preset, settings.localizedActivePresetName(context))
+                setTextViewText(R.id.widget_preset, settings.localizedActivePresetName(loc))
                 setTextViewText(R.id.widget_battery, batteryLabel)
                 setTextViewText(R.id.widget_toggle, if (isActive) "ON" else "OFF")
                 setInt(

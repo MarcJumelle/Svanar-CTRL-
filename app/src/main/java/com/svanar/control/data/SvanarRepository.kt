@@ -22,6 +22,7 @@ data class PersistedSettings(
     val batteryAlertsEnabled: Boolean = true,
     val batteryAlertThreshold: Int = 20,
     val batteryAlertSent: Boolean = false,
+    val languageTag: String = "",
     val customPresets: List<EqPreset> = emptyList(),
     val autoPresetByApp: Map<String, String> = emptyMap(),
     val knownAudioApps: List<String> = emptyList()
@@ -60,6 +61,7 @@ class SvanarRepository(context: Context) {
             batteryAlertsEnabled = prefs.getBoolean(KEY_BATTERY_ALERTS_ENABLED, true),
             batteryAlertThreshold = prefs.getInt(KEY_BATTERY_ALERT_THRESHOLD, 20).coerceIn(15, 30),
             batteryAlertSent = prefs.getBoolean(KEY_BATTERY_ALERT_SENT, false),
+            languageTag = prefs.getString(KEY_LANGUAGE_TAG, "") ?: "",
             customPresets = loadCustomPresets(),
             autoPresetByApp = loadStringMap(KEY_AUTO_PRESET_BY_APP),
             knownAudioApps = loadStringList(KEY_KNOWN_APPS)
@@ -84,6 +86,7 @@ class SvanarRepository(context: Context) {
             .putBoolean(KEY_BATTERY_ALERTS_ENABLED, settings.batteryAlertsEnabled)
             .putInt(KEY_BATTERY_ALERT_THRESHOLD, settings.batteryAlertThreshold)
             .putBoolean(KEY_BATTERY_ALERT_SENT, settings.batteryAlertSent)
+            .putString(KEY_LANGUAGE_TAG, settings.languageTag)
             .putString(KEY_CUSTOM_PRESETS, serializeCustomPresets(settings.customPresets))
             .putString(KEY_AUTO_PRESET_BY_APP, serializeStringMap(settings.autoPresetByApp))
             .putString(KEY_KNOWN_APPS, JSONArray(settings.knownAudioApps).toString())
@@ -245,8 +248,15 @@ class SvanarRepository(context: Context) {
         private const val KEY_BATTERY_ALERTS_ENABLED = "battery_alerts_enabled"
         private const val KEY_BATTERY_ALERT_THRESHOLD = "battery_alert_threshold"
         private const val KEY_BATTERY_ALERT_SENT = "battery_alert_sent"
+        private const val KEY_LANGUAGE_TAG = "app_language_tag"
         private const val KEY_CUSTOM_PRESETS = "custom_presets"
         private const val KEY_AUTO_PRESET_BY_APP = "auto_preset_by_app"
         private const val KEY_KNOWN_APPS = "known_audio_apps"
+
+        fun readSavedLanguageTag(context: Context): String {
+            return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_LANGUAGE_TAG, "")
+                .orEmpty()
+        }
     }
 }

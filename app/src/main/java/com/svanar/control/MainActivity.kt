@@ -1,6 +1,8 @@
 package com.svanar.control
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -42,6 +44,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.svanar.control.ui.AppLocaleManager
 import com.svanar.control.ui.MainViewModel
 import com.svanar.control.ui.screens.ControlScreen
 import com.svanar.control.ui.screens.EqualizerScreen
@@ -62,6 +65,10 @@ private enum class SvanarTab(@StringRes val labelRes: Int, val icon: ImageVector
 }
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.applyPersistedLocale(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -213,7 +220,13 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
                     onToggleMute = viewModel::toggleMute,
                     onSetManualBattery = viewModel::setManualBattery,
                     onToggleBatteryAlerts = viewModel::setBatteryAlertsEnabled,
-                    onSelectBatteryAlertThreshold = viewModel::setBatteryAlertThreshold
+                    onSelectBatteryAlertThreshold = viewModel::setBatteryAlertThreshold,
+                    onSelectLanguage = { language ->
+                        if (language.tag != settings.languageTag) {
+                            viewModel.setLanguage(language)
+                            (context as? Activity)?.recreate()
+                        }
+                    }
                 )
 
                 SvanarTab.EQUALIZER -> EqualizerScreen(
