@@ -32,9 +32,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.annotation.StringRes
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -52,11 +54,11 @@ import com.svanar.control.ui.theme.Obsidian
 import com.svanar.control.ui.theme.SvanarTheme
 import com.svanar.control.ui.theme.Titanium
 
-private enum class SvanarTab(val label: String, val icon: ImageVector) {
-    CONTROL("Contrôle", Icons.Outlined.Headphones),
-    EQUALIZER("Égaliseur", Icons.Outlined.Tune),
-    GESTURES("Gestes", Icons.Outlined.TouchApp),
-    SPECS("Specs", Icons.Outlined.Info)
+private enum class SvanarTab(@StringRes val labelRes: Int, val icon: ImageVector) {
+    CONTROL(R.string.tab_control, Icons.Outlined.Headphones),
+    EQUALIZER(R.string.tab_equalizer, Icons.Outlined.Tune),
+    GESTURES(R.string.tab_gestures, Icons.Outlined.TouchApp),
+    SPECS(R.string.tab_specs, Icons.Outlined.Info)
 }
 
 class MainActivity : ComponentActivity() {
@@ -88,7 +90,7 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
     var dismissedOtherDevice by remember { mutableStateOf<String?>(null) }
 
     val connectedOtherDevice = if (bluetoothStatus.isConnected && !bluetoothStatus.isSvanar) {
-        bluetoothStatus.deviceName ?: "Appareil Bluetooth inconnu"
+        bluetoothStatus.deviceName ?: stringResource(R.string.unknown_device_fallback)
     } else {
         null
     }
@@ -105,13 +107,9 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
             containerColor = Graphite,
             titleContentColor = Ivory,
             textContentColor = Titanium,
-            title = { Text("Appareil audio non reconnu") },
+            title = { Text(stringResource(R.string.dialog_unknown_device_title)) },
             text = {
-                Text(
-                    "« $connectedOtherDevice » est actuellement connecté à la place des " +
-                        "HIFIMAN Svanar Wireless. Les données affichées (batterie, modes " +
-                        "d’écoute, autonomie estimée) peuvent être erronées."
-                )
+                Text(stringResource(R.string.dialog_unknown_device_body, connectedOtherDevice))
             },
             confirmButton = {
                 Button(
@@ -121,7 +119,7 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
                         contentColor = Obsidian
                     )
                 ) {
-                    Text("Compris")
+                    Text(stringResource(R.string.dialog_confirm_ok))
                 }
             }
         )
@@ -158,11 +156,12 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
         bottomBar = {
             NavigationBar(containerColor = Graphite) {
                 SvanarTab.entries.forEach { tab ->
+                    val label = stringResource(tab.labelRes)
                     NavigationBarItem(
                         selected = currentTab == tab,
                         onClick = { currentTab = tab },
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label, maxLines = 1) },
+                        icon = { Icon(tab.icon, contentDescription = label) },
+                        label = { Text(label, maxLines = 1) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Brass,
                             selectedTextColor = Brass,

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Svanar Control</string>
+
+    <!-- Navigation & Dialogs -->
+    <string name="tab_control">Control</string>
+    <string name="tab_equalizer">Ecualizador</string>
+    <string name="tab_gestures">Gestos</string>
+    <string name="tab_specs">Ficha</string>
+    <string name="dialog_unknown_device_title">Dispositivo de audio no reconocido</string>
+    <string name="dialog_unknown_device_body">«%1$s» está conectado actualmente en lugar de los HIFIMAN Svanar Wireless. Los datos mostrados (batería, modo de escucha, autonomía estimada) pueden ser inexactos.</string>
+    <string name="dialog_confirm_ok">Entendido</string>
+    <string name="unknown_bluetooth_device">Dispositivo de audio Bluetooth</string>
+    <string name="unknown_device_fallback">Dispositivo Bluetooth desconocido</string>
+
+    <!-- Notifications, Tile & Widget -->
+    <string name="notification_channel_name">Motor EQ Svanar</string>
+    <string name="notification_channel_desc">Mantiene activo el ecualizador global para tus aplicaciones de audio.</string>
+    <string name="notification_title">Svanar Control activo</string>
+    <string name="notification_text_global">Ecualizador global activo</string>
+    <string name="notification_text_bypass">Ecualizador en pausa (bypass)</string>
+    <string name="battery_alert_channel_name">Alertas de batería Svanar</string>
+    <string name="battery_alert_channel_desc">Avisa cuando la batería de los auriculares baja de tu umbral.</string>
+    <string name="battery_alert_title">Batería Svanar baja (%1$d %%)</string>
+    <string name="battery_alert_body">Autonomía estimada: %1$s (%2$s). Recuerda cargar tus auriculares.</string>
+    <string name="tile_label">Svanar EQ</string>
+    <string name="eq_status_paused">En pausa</string>
+    <string name="widget_description">Activa o desactiva el ecualizador Svanar y muestra el perfil activo y la batería.</string>
+    <string name="audio_error_global_restricted">La salida global está restringida por esta ROM Android. El EQ se aplicará al iniciar la reproducción en una app.</string>
+
+    <!-- Listening Modes -->
+    <string name="mode_hifi">Hi-Fi</string>
+    <string name="mode_anc">ANC</string>
+    <string name="mode_transparency">Transparencia</string>
+    <string name="mode_transparency_short">Transp.</string>
+    <string name="mode_hifi_summary">DAC R2R Himalaya y amplificación dedicada activos a plena potencia.</string>
+    <string name="mode_anc_summary">Cancelación activa de ruido ambiental de hasta 35 dB.</string>
+    <string name="mode_transparency_summary">Deja pasar las voces y el entorno sin quitarte los auriculares.</string>
+
+    <!-- Control Screen -->
+    <string name="control_generation">HIFIMAN · 1.ª generación</string>
+    <string name="control_bt_permission_needed">Se requiere permiso de Bluetooth para la detección.</string>
+    <string name="control_bt_connected_svanar">Conectado · %1$s</string>
+    <string name="control_bt_connected_other">Otro dispositivo · %1$s</string>
+    <string name="control_bt_disconnected">Ningún auricular Bluetooth conectado.</string>
+    <string name="control_bt_authorize">Permitir Bluetooth</string>
+    <string name="control_bt_refresh">Actualizar conexión</string>
+    <string name="control_eq_title">Motor EQ global</string>
+    <string name="control_eq_active">Activo · Perfil «%1$s»</string>
+    <string name="control_eq_bypassed">En bypass (A/B)</string>
+    <string name="control_eq_paused">En pausa</string>
+    <string name="control_allow_media_detection">Permitir detección de apps en reproducción</string>
+    <string name="control_auto_svanar_title">Activar auto. para Svanar</string>
+    <string name="control_auto_svanar_subtitle">Inicia el EQ al conectarse por Bluetooth.</string>
+    <string name="control_listening_mode_title">Modo de escucha</string>
+    <string name="control_hours_max">%1$d h máx.</string>
+    <string name="control_mode_hint_3s">También puedes mantener pulsado 3 s el auricular izquierdo para cambiar de modo.</string>
+    <string name="control_media_title">Reproducción y volumen</string>
+    <string name="control_prev_track">Pista anterior</string>
+    <string name="control_pause">Pausar</string>
+    <string name="control_play">Reproducir</string>
+    <string name="control_next_track">Pista siguiente</string>
+    <string name="control_unmute">Activar sonido</string>
+    <string name="control_mute">Silenciar</string>
+    <string name="control_battery_title">Autonomía</string>
+    <string name="control_battery_source_earbuds">Batería de los auriculares</string>
+    <string name="control_battery_source_manual">Estimación manual</string>
+    <string name="control_battery_remaining">Tiempo restante estimado: %1$s (%2$s)</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours_minutes">%1$d h %2$02d</string>
+    <string name="battery_left">Izquierdo</string>
+    <string name="battery_right">Derecho</string>
+    <string name="battery_case">Estuche</string>
+    <string name="control_battery_alerts_title">Alertas de batería baja</string>
+    <string name="control_battery_alerts_on">Notificación al %1$d %% (una vez por descarga).</string>
+    <string name="control_battery_alerts_off">Desactivadas.</string>
+    <string name="control_allow_notifications">Permitir notificaciones para recibir alertas</string>
+
+    <!-- Equalizer Screen -->
+    <string name="eq_parametric_title">Ecualizador paramétrico</string>
+    <string name="eq_graphic_title">Ecualizador de 10 bandas</string>
+    <string name="eq_parametric_subtitle">%1$d filtros · Curva de 31 bandas</string>
+    <string name="eq_graphic_subtitle">10 bandas · ±12 dB</string>
+    <string name="eq_bypass_off">Inactivo</string>
+    <string name="eq_bypass_on">Activo (A/B)</string>
+    <string name="eq_mode_graphic">10 bandas</string>
+    <string name="eq_mode_parametric">Paramétrico</string>
+    <string name="eq_cancel">Cancelar</string>
+    <string name="eq_save_profile_btn">+ Guardar este perfil</string>
+    <string name="eq_delete">Eliminar</string>
+    <string name="eq_profile_name_hint">Nombre del perfil</string>
+    <string name="eq_save">Guardar</string>
+    <string name="eq_preamp">Preampl.</string>
+    <string name="eq_import_txt">Importar .txt</string>
+    <string name="eq_paste_autoeq">Pegar AutoEQ</string>
+    <string name="eq_add_filter">+ Filtro</string>
+    <string name="eq_filter_header">Filtro %1$d · %2$s</string>
+    <string name="eq_filter_low_shelf">Low Shelf</string>
+    <string name="eq_filter_peak">Peak</string>
+    <string name="eq_filter_high_shelf">High Shelf</string>
+    <string name="eq_freq_short">Frec.</string>
+    <string name="eq_gain_label">Gan.</string>
+    <string name="eq_q_label">Q</string>
+    <string name="eq_reset">Restablecer</string>
+    <string name="eq_remove_filter">Eliminar filtro</string>
+    <string name="eq_auto_app_title">Perfil automático por app</string>
+    <string name="eq_auto_app_subtitle">Cambia el ecualizador automáticamente al iniciar la reproducción en una aplicación.</string>
+    <string name="eq_auto_app_empty">Abre una aplicación de audio para crear tu primera regla automática.</string>
+    <string name="eq_auto_app_manual">Manual</string>
+    <string name="eq_export_title">Exportar AutoEQ / Wavelet</string>
+    <string name="eq_export_desc_peq">Copia tus filtros paramétricos en formato Equalizer APO / AutoEQ (.txt).</string>
+    <string name="eq_export_desc_graphic">Copia la curva exacta en formato GraphicEQ compatible con Wavelet / Equalizer APO.</string>
+    <string name="eq_export_copied_peq">Filtros PEQ copiados en formato Equalizer APO</string>
+    <string name="eq_export_copied_graphic">GraphicEQ copiado al portapapeles</string>
+    <string name="eq_export_btn_peq">Copiar para Equalizer APO (.txt)</string>
+    <string name="eq_export_btn_graphic">Copiar para Wavelet</string>
+    <string name="eq_about_title">Acerca del motor EQ</string>
+    <string name="eq_about_body">Usa el procesamiento de audio nativo de Android (DynamicsProcessing) para aplicar el ecualizador con limitador anticlipping en tus apps de audio Bluetooth.</string>
+    <string name="eq_about_version">Versión %1$s</string>
+
+    <!-- Presets & AutoEQ Import -->
+    <string name="preset_neutral">R2R Directo</string>
+    <string name="preset_bass_warm">Graves cálidos</string>
+    <string name="preset_vocal_studio">Voces y Estudio</string>
+    <string name="preset_classical_stage">Escena clásica</string>
+    <string name="preset_treble_detail">Detalle agudos</string>
+    <string name="preset_anc_comp">Compens. ANC</string>
+    <string name="preset_custom">Personalizado</string>
+    <string name="preset_peq_default">PEQ personalizado</string>
+    <string name="autoeq_imported_name">AutoEQ importado</string>
+    <string name="autoeq_pasted_name">AutoEQ pegado</string>
+    <string name="autoeq_clipboard_empty">El portapapeles está vacío.</string>
+    <string name="autoeq_file_unreadable">No se pudo leer este archivo.</string>
+    <string name="autoeq_read_error">Error de lectura: %1$s</string>
+    <string name="autoeq_invalid_file">archivo no válido</string>
+    <string name="autoeq_peq_imported">%1$d filtros PEQ importados%2$s.</string>
+    <string name="autoeq_peq_skipped_suffix">" (%1$d línea(s) omitida(s))"</string>
+    <string name="autoeq_graphic_imported">Curva GraphicEQ convertida a 10 bandas.</string>
+    <string name="autoeq_error_empty">El texto AutoEQ está vacío.</string>
+    <string name="autoeq_error_unrecognized">No se reconoció ningún filtro AutoEQ o GraphicEQ.</string>
+    <string name="autoeq_error_invalid_graphic">Línea GraphicEQ no válida.</string>
+
+    <!-- Gestures Screen -->
+    <string name="gestures_title">Controles táctiles</string>
+    <string name="gestures_subtitle">Gestos físicos oficiales · HIFIMAN Svanar Wireless (1.ª gen.)</string>
+    <string name="gesture_1_side">I o D</string>
+    <string name="gesture_1_tap">1 toque</string>
+    <string name="gesture_1_action">Reproducir / Pausar</string>
+    <string name="gesture_1_detail">Funciona en el panel táctil izquierdo o derecho.</string>
+    <string name="gesture_2_side">I o D</string>
+    <string name="gesture_2_tap">2 toques</string>
+    <string name="gesture_2_action">Pista anterior / Llamada</string>
+    <string name="gesture_2_detail">Vuelve a la pista anterior, o responde / finaliza una llamada.</string>
+    <string name="gesture_3_side">I o D</string>
+    <string name="gesture_3_tap">3 toques</string>
+    <string name="gesture_3_action">Pista siguiente</string>
+    <string name="gesture_3_detail">Avanza a la pista siguiente desde cualquiera de los auriculares.</string>
+    <string name="gesture_4_side">Izquierdo</string>
+    <string name="gesture_4_tap">Mantener 3 s</string>
+    <string name="gesture_4_action">Cambiar de modo</string>
+    <string name="gesture_4_detail">Alterna entre Hi-Fi, ANC (−35 dB) y Transparencia. Debes llevar ambos auriculares puestos.</string>
+    <string name="gesture_5_side">Derecho</string>
+    <string name="gesture_5_tap">Mantener 3 s</string>
+    <string name="gesture_5_action">Asistente de voz</string>
+    <string name="gesture_5_detail">Activa el asistente del teléfono (o rechaza una llamada entrante).</string>
+    <string name="gesture_6_side">I o D</string>
+    <string name="gesture_6_tap">Mantener 3 s (llamada)</string>
+    <string name="gesture_6_action">Rechazar llamada</string>
+    <string name="gesture_6_detail">Rechaza una llamada entrante sin sacar el teléfono.</string>
+    <string name="gestures_reset_title">Restablecimiento Bluetooth</string>
+    <string name="gestures_reset_body">Coloca ambos auriculares en el estuche abierto y mantén pulsado el botón ~10 s hasta que parpadee el indicador. Después, olvida el dispositivo en los ajustes Bluetooth del teléfono.</string>
+
+    <!-- Specs Screen -->
+    <string name="specs_title">Ficha técnica</string>
+    <string name="specs_subtitle">HIFIMAN Svanar Wireless · 1.ª generación</string>
+    <string name="specs_device_label">Dispositivo</string>
+    <string name="specs_not_connected">No conectado</string>
+    <string name="spec_1_label">Respuesta en frecuencia</string>
+    <string name="spec_1_value">10 Hz – 35 kHz</string>
+    <string name="spec_2_label">Transductor</string>
+    <string name="spec_2_value">Dinámico Topology</string>
+    <string name="spec_2_note">Diafragma con recubrimiento de nanopartículas</string>
+    <string name="spec_3_label">Conversión</string>
+    <string name="spec_3_value">DAC R2R Himalaya</string>
+    <string name="spec_3_note">Arquitectura discreta integrada</string>
+    <string name="spec_4_label">Bluetooth</string>
+    <string name="spec_4_value">Versión 5.2</string>
+    <string name="spec_4_note">Alcance nominal ~15 m</string>
+    <string name="spec_5_label">Códecs compatibles</string>
+    <string name="spec_5_value">LDAC · AAC · SBC</string>
+    <string name="spec_6_label">Cancelación activa (ANC)</string>
+    <string name="spec_6_value">Hasta 35 dB</string>
+    <string name="spec_7_label">Autonomía Hi-Fi</string>
+    <string name="spec_7_value">Hasta 4 h</string>
+    <string name="spec_8_label">Autonomía ANC</string>
+    <string name="spec_8_value">Hasta 6 h</string>
+    <string name="spec_9_label">Autonomía Transparencia</string>
+    <string name="spec_9_value">Hasta 7 h</string>
+    <string name="spec_10_label">Tiempo de carga</string>
+    <string name="spec_10_value">1 h / 3 h</string>
+    <string name="spec_10_note">Auriculares / estuche</string>
+    <string name="spec_11_label">Resistencia al agua</string>
+    <string name="spec_11_value">IPX5</string>
+</resources>

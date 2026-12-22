@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.svanar.control.R
 import com.svanar.control.audio.AudioEngineState
 import com.svanar.control.audio.MediaPlaybackState
 import com.svanar.control.audio.SvanarAudioService
@@ -163,7 +164,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun allPresets(): List<EqPreset> = _settings.value.allPresets()
 
-    fun activePresetName(): String = _settings.value.activePresetName()
+    fun activePresetName(): String = _settings.value.localizedActivePresetName(appContext)
 
     fun setListeningMode(mode: ListeningMode) {
         updateSettings { copy(listeningMode = mode) }
@@ -280,16 +281,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun importAutoEqFromUri(uri: Uri): String {
         return try {
             val raw = appContext.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                ?: return "Impossible de lire ce fichier."
+                ?: return appContext.getString(R.string.autoeq_file_unreadable)
             val displayName = resolveDisplayName(uri)
                 ?.removeSuffix(".txt")
                 ?.removeSuffix(".TXT")
                 ?.take(28)
                 ?.takeIf { it.isNotBlank() }
-                ?: "AutoEQ importé"
+                ?: appContext.getString(R.string.autoeq_imported_name)
             importAutoEqText(raw, displayName)
         } catch (e: Exception) {
-            "Erreur de lecture : ${e.message ?: "fichier invalide"}"
+            appContext.getString(
+                R.string.autoeq_read_error,
+                e.message ?: appContext.getString(R.string.autoeq_invalid_file)
+            )
         }
     }
 
@@ -297,12 +301,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val text = clipboard.primaryClip?.getItemAt(0)?.coerceToText(appContext)?.toString().orEmpty()
         if (text.isBlank()) {
-            return "Presse-papiers vide."
+            return appContext.getString(R.string.autoeq_clipboard_empty)
         }
-        return importAutoEqText(text, "AutoEQ collé")
+        return importAutoEqText(text, appContext.getString(R.string.autoeq_pasted_name))
     }
 
-    fun importAutoEqText(rawText: String, profileName: String = "AutoEQ importé"): String {
+    fun importAutoEqText(
+        rawText: String,
+        profileName: String = appContext.getString(R.string.autoeq_imported_name)
+    ): String {
         return when (val result = AutoEqParser.parse(rawText)) {
             is AutoEqImportResult.Parametric -> {
                 updateSettingsAndSyncAudio {
@@ -314,8 +321,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         bypass = false
                     )
                 }
-                val skippedNote = if (result.skippedLines > 0) " (${result.skippedLines} ligne(s) ignorée(s))" else ""
-                "${result.bands.size} filtres PEQ importés$skippedNote."
+                val skippedNote = if (result.skippedLines > 0) {
+                    appContext.getString(R.string.autoeq_peq_skipped_suffix, result.skippedLines)
+                } else {
+                    ""
+                }
+                appContext.getString(R.string.autoeq_peq_imported, result.bands.size, skippedNote)
             }
 
             is AutoEqImportResult.Graphic -> {
@@ -328,10 +339,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         bypass = false
                     )
                 }
-                "Courbe GraphicEQ convertie sur 10 bandes."
+                appContext.getString(R.string.autoeq_graphic_imported)
             }
 
-            is AutoEqImportResult.Error -> result.message
+            is AutoEqImportResult.Error -> result.reason.localizedMessage(appContext)
         }
     }
 

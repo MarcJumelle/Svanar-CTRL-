@@ -19,6 +19,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.svanar.control.R
 import com.svanar.control.data.ListeningMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -260,7 +261,7 @@ class SvanarBluetoothMonitor(private val context: Context) {
             hasPermission = true,
             isConnected = true,
             isSvanar = svanar != null,
-            deviceName = name ?: "Périphérique audio Bluetooth",
+            deviceName = name ?: context.getString(R.string.unknown_bluetooth_device),
             batteryPercent = readBatteryLevel(target),
             leftBatteryPercent = readMetadataBattery(target, METADATA_UNTETHERED_LEFT_BATTERY),
             rightBatteryPercent = readMetadataBattery(target, METADATA_UNTETHERED_RIGHT_BATTERY),

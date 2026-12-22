@@ -207,7 +207,7 @@ class SvanarAudioService : Service() {
 
         val attachedGlobal = eqController.attachSession(GLOBAL_SESSION_ID)
         val error = if (!attachedGlobal && appNameBySession.isEmpty()) {
-            "Sortie globale restreinte par cette ROM Android. L’EQ s’appliquera dès l’ouverture d’une session audio."
+            getString(R.string.audio_error_global_restricted)
         } else {
             null
         }

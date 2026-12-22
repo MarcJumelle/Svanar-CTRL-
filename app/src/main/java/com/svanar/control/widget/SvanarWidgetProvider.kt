@@ -12,6 +12,7 @@ import com.svanar.control.R
 import com.svanar.control.audio.SvanarAudioService
 import com.svanar.control.data.SvanarRepository
 import com.svanar.control.quicksettings.SvanarTileService
+import com.svanar.control.ui.localizedActivePresetName
 
 /**
  * Compact dark obsidian/brass home screen widget showing active EQ preset,
@@ -88,7 +89,7 @@ class SvanarWidgetProvider : AppWidgetProvider() {
             )
 
             val views = RemoteViews(context.packageName, R.layout.svanar_widget).apply {
-                setTextViewText(R.id.widget_preset, settings.activePresetName())
+                setTextViewText(R.id.widget_preset, settings.localizedActivePresetName(context))
                 setTextViewText(R.id.widget_battery, batteryLabel)
                 setTextViewText(R.id.widget_toggle, if (isActive) "ON" else "OFF")
                 setInt(

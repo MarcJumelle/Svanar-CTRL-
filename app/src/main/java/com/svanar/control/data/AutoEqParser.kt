@@ -3,6 +3,12 @@ package com.svanar.control.data
 import kotlin.math.abs
 import kotlin.math.ln
 
+enum class AutoEqErrorReason {
+    EMPTY,
+    UNRECOGNIZED,
+    INVALID_GRAPHIC_EQ
+}
+
 sealed interface AutoEqImportResult {
     data class Parametric(
         val preampDb: Float,
@@ -15,7 +21,10 @@ sealed interface AutoEqImportResult {
         val preampDb: Float
     ) : AutoEqImportResult
 
-    data class Error(val message: String) : AutoEqImportResult
+    data class Error(
+        val message: String,
+        val reason: AutoEqErrorReason = AutoEqErrorReason.UNRECOGNIZED
+    ) : AutoEqImportResult
 }
 
 /**
@@ -32,7 +41,7 @@ object AutoEqParser {
     fun parse(rawText: String): AutoEqImportResult {
         val text = rawText.trim()
         if (text.isEmpty()) {
-            return AutoEqImportResult.Error("Le texte AutoEQ est vide.")
+            return AutoEqImportResult.Error("Le texte AutoEQ est vide.", AutoEqErrorReason.EMPTY)
         }
 
         val graphicLine = text.lineSequence().firstOrNull {
@@ -92,7 +101,7 @@ object AutoEqParser {
         }
 
         return if (bands.isEmpty()) {
-            AutoEqImportResult.Error("Aucun filtre AutoEQ ou GraphicEQ reconnu.")
+            AutoEqImportResult.Error("Aucun filtre AutoEQ ou GraphicEQ reconnu.", AutoEqErrorReason.UNRECOGNIZED)
         } else {
             AutoEqImportResult.Parametric(
                 preampDb = preampDb,
@@ -110,7 +119,7 @@ object AutoEqParser {
             .toList()
 
         if (points.isEmpty()) {
-            return AutoEqImportResult.Error("Ligne GraphicEQ invalide.")
+            return AutoEqImportResult.Error("Ligne GraphicEQ invalide.", AutoEqErrorReason.INVALID_GRAPHIC_EQ)
         }
 
         val gains = EqPreset.EQ_FREQUENCIES.map { target ->

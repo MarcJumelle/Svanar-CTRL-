@@ -43,10 +43,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.svanar.control.R
 import com.svanar.control.audio.AudioEngineState
 import com.svanar.control.audio.MediaPlaybackState
 import com.svanar.control.audio.VolumeState
@@ -54,6 +57,10 @@ import com.svanar.control.bluetooth.BatteryAlertEvaluator
 import com.svanar.control.bluetooth.BluetoothStatus
 import com.svanar.control.data.ListeningMode
 import com.svanar.control.data.PersistedSettings
+import com.svanar.control.ui.formatDurationLocalized
+import com.svanar.control.ui.localizedLabel
+import com.svanar.control.ui.localizedShortLabel
+import com.svanar.control.ui.localizedSummary
 import com.svanar.control.ui.theme.AlertCoral
 import com.svanar.control.ui.theme.Brass
 import com.svanar.control.ui.theme.BrassSoft
@@ -91,12 +98,13 @@ fun ControlScreen(
     onToggleBatteryAlerts: (Boolean) -> Unit,
     onSelectBatteryAlertThreshold: (Int) -> Unit
 ) {
+    val context = LocalContext.current
     val scrollState = rememberScrollState()
     val effectiveBattery = bluetoothStatus.batteryPercent ?: settings.manualBatteryPercent
     val batterySource = if (bluetoothStatus.batteryPercent != null) {
-        "Batterie réelle Bluetooth (HFP)"
+        stringResource(R.string.control_battery_source_earbuds)
     } else {
-        "Estimation manuelle"
+        stringResource(R.string.control_battery_source_manual)
     }
     val remainingMin = settings.listeningMode.estimateRemainingMinutes(effectiveBattery)
     val activeAudioApps = (playingApps + audioState.attachedAppNames).distinct()
@@ -117,7 +125,7 @@ fun ControlScreen(
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Text(
-                    text = "HIFIMAN · 1re génération",
+                    text = stringResource(R.string.control_generation),
                     style = MaterialTheme.typography.bodySmall,
                     color = BrassSoft
                 )
@@ -129,10 +137,16 @@ fun ControlScreen(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 val statusText = when {
-                    !bluetoothStatus.hasPermission -> "Permission Bluetooth requise pour la détection."
-                    bluetoothStatus.isSvanar -> "Connecté · ${bluetoothStatus.deviceName}"
-                    bluetoothStatus.isConnected -> "Autre appareil · ${bluetoothStatus.deviceName}"
-                    else -> "Aucun écouteur Bluetooth connecté."
+                    !bluetoothStatus.hasPermission -> stringResource(R.string.control_bt_permission_needed)
+                    bluetoothStatus.isSvanar -> stringResource(
+                        R.string.control_bt_connected_svanar,
+                        bluetoothStatus.deviceName.orEmpty()
+                    )
+                    bluetoothStatus.isConnected -> stringResource(
+                        R.string.control_bt_connected_other,
+                        bluetoothStatus.deviceName.orEmpty()
+                    )
+                    else -> stringResource(R.string.control_bt_disconnected)
                 }
                 Text(
                     text = statusText,
@@ -149,7 +163,7 @@ fun ControlScreen(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Autoriser le Bluetooth", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.control_bt_authorize), fontWeight = FontWeight.SemiBold)
                     }
                 } else {
                     OutlinedButton(
@@ -158,7 +172,7 @@ fun ControlScreen(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Actualiser la connexion", color = Ivory)
+                        Text(stringResource(R.string.control_bt_refresh), color = Ivory)
                     }
                 }
             }
@@ -181,14 +195,14 @@ fun ControlScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Moteur EQ global", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.control_eq_title), style = MaterialTheme.typography.titleMedium)
                         Text(
                             text = if (settings.eqServiceEnabled && !settings.bypass) {
-                                "Actif · Profil « $activePresetName »"
+                                stringResource(R.string.control_eq_active, activePresetName)
                             } else if (settings.bypass) {
-                                "Contourné (A/B)"
+                                stringResource(R.string.control_eq_bypassed)
                             } else {
-                                "En pause"
+                                stringResource(R.string.control_eq_paused)
                             },
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -216,7 +230,7 @@ fun ControlScreen(
                         modifier = Modifier.align(Alignment.Start)
                     ) {
                         Text(
-                            text = "Autoriser la détection des apps en lecture",
+                            text = stringResource(R.string.control_allow_media_detection),
                             color = BrassSoft
                         )
                     }
@@ -232,9 +246,9 @@ fun ControlScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Activer auto. pour Svanar", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.control_auto_svanar_title), style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "Démarre l’EQ à la connexion Bluetooth.",
+                            stringResource(R.string.control_auto_svanar_subtitle),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -264,15 +278,11 @@ fun ControlScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = when {
-                            bluetoothStatus.bleControlReady -> "Mode d’écoute (contrôle BLE)"
-                            bluetoothStatus.bleModeSynced -> "Mode d’écoute (BLE en direct)"
-                            else -> "Mode d’écoute (suivi)"
-                        },
+                        text = stringResource(R.string.control_listening_mode_title),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        text = "${settings.listeningMode.maxHours.roundToInt()} h max",
+                        text = stringResource(R.string.control_hours_max, settings.listeningMode.maxHours.roundToInt()),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -297,7 +307,7 @@ fun ControlScreen(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = if (mode == ListeningMode.TRANSPARENCY) "Transp." else mode.label,
+                                text = mode.localizedShortLabel(context),
                                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
                                 maxLines = 1
                             )
@@ -305,14 +315,14 @@ fun ControlScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                Text(text = settings.listeningMode.summary, style = MaterialTheme.typography.bodySmall, color = Ivory)
+                Text(
+                    text = settings.listeningMode.localizedSummary(context),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Ivory
+                )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = if (bluetoothStatus.bleControlReady) {
-                        "Commande directe BLE active (0xFF77) — l’appui long 3 s à gauche reste actif."
-                    } else {
-                        settings.listeningMode.hardwareHint
-                    },
+                    text = stringResource(R.string.control_mode_hint_3s),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -331,7 +341,7 @@ fun ControlScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Lecture & volume", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.control_media_title), style = MaterialTheme.typography.titleMedium)
                     mediaState.summaryLine?.let { summary ->
                         Text(
                             text = summary,
@@ -362,7 +372,7 @@ fun ControlScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.SkipPrevious,
-                            contentDescription = "Piste précédente",
+                            contentDescription = stringResource(R.string.control_prev_track),
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -377,7 +387,9 @@ fun ControlScreen(
                     ) {
                         Icon(
                             imageVector = if (mediaState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (mediaState.isPlaying) "Pause" else "Lecture",
+                            contentDescription = stringResource(
+                                if (mediaState.isPlaying) R.string.control_pause else R.string.control_play
+                            ),
                             modifier = Modifier.size(34.dp)
                         )
                     }
@@ -392,7 +404,7 @@ fun ControlScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.SkipNext,
-                            contentDescription = "Piste suivante",
+                            contentDescription = stringResource(R.string.control_next_track),
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -416,7 +428,9 @@ fun ControlScreen(
                     ) {
                         Icon(
                             imageVector = volumeIcon,
-                            contentDescription = if (volumeState.isMuted) "Rétablir le son" else "Couper le son",
+                            contentDescription = stringResource(
+                                if (volumeState.isMuted) R.string.control_unmute else R.string.control_mute
+                            ),
                             tint = if (volumeState.isMuted) Titanium else Brass
                         )
                     }
@@ -456,7 +470,7 @@ fun ControlScreen(
                     verticalAlignment = Alignment.Bottom
                 ) {
                     Column {
-                        Text("Autonomie", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.control_battery_title), style = MaterialTheme.typography.titleMedium)
                         Text(batterySource, style = MaterialTheme.typography.bodySmall)
                     }
                     Text(
@@ -469,7 +483,11 @@ fun ControlScreen(
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Temps restant estimé : ${formatMinutes(remainingMin)} (${settings.listeningMode.label})",
+                    text = stringResource(
+                        R.string.control_battery_remaining,
+                        formatDurationLocalized(context, remainingMin),
+                        settings.listeningMode.localizedLabel(context)
+                    ),
                     style = MaterialTheme.typography.labelMedium
                 )
                 if (bluetoothStatus.batteryPercent == null) {
@@ -483,9 +501,9 @@ fun ControlScreen(
                     )
                 }
                 val detailedBatteries = listOfNotNull(
-                    bluetoothStatus.leftBatteryPercent?.let { "Gauche" to it },
-                    bluetoothStatus.rightBatteryPercent?.let { "Droit" to it },
-                    bluetoothStatus.caseBatteryPercent?.let { "Boîtier" to it }
+                    bluetoothStatus.leftBatteryPercent?.let { stringResource(R.string.battery_left) to it },
+                    bluetoothStatus.rightBatteryPercent?.let { stringResource(R.string.battery_right) to it },
+                    bluetoothStatus.caseBatteryPercent?.let { stringResource(R.string.battery_case) to it }
                 )
                 if (detailedBatteries.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(14.dp))
@@ -511,12 +529,12 @@ fun ControlScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Alertes batterie faible", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.control_battery_alerts_title), style = MaterialTheme.typography.bodyMedium)
                         Text(
                             text = if (settings.batteryAlertsEnabled) {
-                                "Notification à ${settings.batteryAlertThreshold} % (une fois par décharge)."
+                                stringResource(R.string.control_battery_alerts_on, settings.batteryAlertThreshold)
                             } else {
-                                "Désactivées."
+                                stringResource(R.string.control_battery_alerts_off)
                             },
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -566,7 +584,7 @@ fun ControlScreen(
                             modifier = Modifier.padding(top = 4.dp)
                         ) {
                             Text(
-                                text = "Autoriser les notifications pour recevoir les alertes",
+                                text = stringResource(R.string.control_allow_notifications),
                                 color = BrassSoft
                             )
                         }
@@ -613,11 +631,4 @@ private fun BatteryTile(
             )
         }
     }
-}
-
-private fun formatMinutes(minutes: Int): String {
-    val safe = minutes.coerceAtLeast(0)
-    val h = safe / 60
-    val m = safe % 60
-    return if (h == 0) "$m min" else "${h} h ${m.toString().padStart(2, '0')}"
 }

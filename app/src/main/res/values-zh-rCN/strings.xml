@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Svanar Control</string>
+
+    <!-- Navigation & Dialogs -->
+    <string name="tab_control">控制</string>
+    <string name="tab_equalizer">均衡器</string>
+    <string name="tab_gestures">触控</string>
+    <string name="tab_specs">规格</string>
+    <string name="dialog_unknown_device_title">未识别的音频设备</string>
+    <string name="dialog_unknown_device_body">当前连接的是“%1$s”，而非 HIFIMAN Svanar Wireless。显示的电量、聆听模式与续航估算信息可能不准确。</string>
+    <string name="dialog_confirm_ok">知道了</string>
+    <string name="unknown_bluetooth_device">蓝牙音频设备</string>
+    <string name="unknown_device_fallback">未知蓝牙设备</string>
+
+    <!-- Notifications, Tile & Widget -->
+    <string name="notification_channel_name">Svanar 均衡器引擎</string>
+    <string name="notification_channel_desc">为您的音频应用保持全局均衡器运行。</string>
+    <string name="notification_title">Svanar Control 运行中</string>
+    <string name="notification_text_global">全局均衡器已开启</string>
+    <string name="notification_text_bypass">均衡器已暂停（旁通）</string>
+    <string name="battery_alert_channel_name">Svanar 低电量提醒</string>
+    <string name="battery_alert_channel_desc">耳机电量低于设定阈值时发出通知。</string>
+    <string name="battery_alert_title">Svanar 电量低（%1$d%%）</string>
+    <string name="battery_alert_body">预计剩余续航：%1$s（%2$s）。请及时为耳机充电。</string>
+    <string name="tile_label">Svanar EQ</string>
+    <string name="eq_status_paused">已暂停</string>
+    <string name="widget_description">快速开启或关闭 Svanar 均衡器，并显示当前音效与电量。</string>
+    <string name="audio_error_global_restricted">当前 Android 系统限制了全局输出挂载，将在音频应用开始播放后自动启用 EQ。</string>
+
+    <!-- Listening Modes -->
+    <string name="mode_hifi">Hi-Fi</string>
+    <string name="mode_anc">降噪</string>
+    <string name="mode_transparency">通透</string>
+    <string name="mode_transparency_short">通透</string>
+    <string name="mode_hifi_summary">喜马拉雅 R2R DAC 与独立耳放全功率开启。</string>
+    <string name="mode_anc_summary">最高 35 dB 主动环境降噪。</string>
+    <string name="mode_transparency_summary">无需摘下耳机即可清晰听到周围环境与人声。</string>
+
+    <!-- Control Screen -->
+    <string name="control_generation">HIFIMAN · 第一代</string>
+    <string name="control_bt_permission_needed">需要蓝牙权限以检测连接状态。</string>
+    <string name="control_bt_connected_svanar">已连接 · %1$s</string>
+    <string name="control_bt_connected_other">其他设备 · %1$s</string>
+    <string name="control_bt_disconnected">未连接蓝牙耳机。</string>
+    <string name="control_bt_authorize">授予蓝牙权限</string>
+    <string name="control_bt_refresh">刷新连接</string>
+    <string name="control_eq_title">全局均衡器引擎</string>
+    <string name="control_eq_active">已启用 · 配置“%1$s”</string>
+    <string name="control_eq_bypassed">已旁通 (A/B)</string>
+    <string name="control_eq_paused">已暂停</string>
+    <string name="control_allow_media_detection">允许检测正在播放的音频应用</string>
+    <string name="control_auto_svanar_title">连接 Svanar 时自动开启</string>
+    <string name="control_auto_svanar_subtitle">蓝牙连接后自动启动均衡器。</string>
+    <string name="control_listening_mode_title">聆听模式</string>
+    <string name="control_hours_max">最长 %1$d 小时</string>
+    <string name="control_mode_hint_3s">也可以长按左耳 3 秒切换模式。</string>
+    <string name="control_media_title">媒体播放与音量</string>
+    <string name="control_prev_track">上一曲</string>
+    <string name="control_pause">暂停</string>
+    <string name="control_play">播放</string>
+    <string name="control_next_track">下一曲</string>
+    <string name="control_unmute">取消静音</string>
+    <string name="control_mute">静音</string>
+    <string name="control_battery_title">续航与电量</string>
+    <string name="control_battery_source_earbuds">耳机电量</string>
+    <string name="control_battery_source_manual">手动估算</string>
+    <string name="control_battery_remaining">预计剩余时间：%1$s（%2$s）</string>
+    <string name="duration_minutes">%1$d 分钟</string>
+    <string name="duration_hours_minutes">%1$d 小时 %2$02d 分</string>
+    <string name="battery_left">左耳</string>
+    <string name="battery_right">右耳</string>
+    <string name="battery_case">充电盒</string>
+    <string name="control_battery_alerts_title">低电量提醒</string>
+    <string name="control_battery_alerts_on">降至 %1$d%% 时通知（每次放电提醒一次）。</string>
+    <string name="control_battery_alerts_off">已关闭。</string>
+    <string name="control_allow_notifications">允许通知以接收低电量提醒</string>
+
+    <!-- Equalizer Screen -->
+    <string name="eq_parametric_title">参量均衡器</string>
+    <string name="eq_graphic_title">10 段均衡器</string>
+    <string name="eq_parametric_subtitle">%1$d 个滤波器 · 31 段拟合</string>
+    <string name="eq_graphic_subtitle">10 段 · ±12 dB</string>
+    <string name="eq_bypass_off">已关闭</string>
+    <string name="eq_bypass_on">已开启 (A/B)</string>
+    <string name="eq_mode_graphic">10 段</string>
+    <string name="eq_mode_parametric">参量 EQ</string>
+    <string name="eq_cancel">取消</string>
+    <string name="eq_save_profile_btn">+ 保存当前配置</string>
+    <string name="eq_delete">删除</string>
+    <string name="eq_profile_name_hint">配置名称</string>
+    <string name="eq_save">保存</string>
+    <string name="eq_preamp">前级增益</string>
+    <string name="eq_import_txt">导入 .txt</string>
+    <string name="eq_paste_autoeq">粘贴 AutoEQ</string>
+    <string name="eq_add_filter">+ 滤波器</string>
+    <string name="eq_filter_header">滤波器 %1$d · %2$s</string>
+    <string name="eq_filter_low_shelf">低架</string>
+    <string name="eq_filter_peak">峰值</string>
+    <string name="eq_filter_high_shelf">高架</string>
+    <string name="eq_freq_short">频率</string>
+    <string name="eq_gain_label">增益</string>
+    <string name="eq_q_label">Q 值</string>
+    <string name="eq_reset">重置</string>
+    <string name="eq_remove_filter">删除滤波器</string>
+    <string name="eq_auto_app_title">按应用自动切换音效</string>
+    <string name="eq_auto_app_subtitle">当对应应用开始播放音频时自动切换均衡器预设。</string>
+    <string name="eq_auto_app_empty">打开任意音频应用即可创建第一条自动切换规则。</string>
+    <string name="eq_auto_app_manual">手动</string>
+    <string name="eq_export_title">导出 AutoEQ / Wavelet</string>
+    <string name="eq_export_desc_peq">以 Equalizer APO / AutoEQ (.txt) 格式复制当前参量滤波器。</string>
+    <string name="eq_export_desc_graphic">以兼容 Wavelet / Equalizer APO 的 GraphicEQ 格式复制当前曲线。</string>
+    <string name="eq_export_copied_peq">已按 Equalizer APO 格式复制 PEQ</string>
+    <string name="eq_export_copied_graphic">已复制 GraphicEQ 到剪贴板</string>
+    <string name="eq_export_btn_peq">复制为 Equalizer APO (.txt)</string>
+    <string name="eq_export_btn_graphic">复制用于 Wavelet</string>
+    <string name="eq_about_title">关于均衡器引擎</string>
+    <string name="eq_about_body">使用 Android 原生音频处理引擎（DynamicsProcessing）为蓝牙音频应用提供带防削波限幅器的均衡器。</string>
+    <string name="eq_about_version">版本 %1$s</string>
+
+    <!-- Presets & AutoEQ Import -->
+    <string name="preset_neutral">R2R 原声</string>
+    <string name="preset_bass_warm">温暖低频</string>
+    <string name="preset_vocal_studio">人声工作室</string>
+    <string name="preset_classical_stage">古典声场</string>
+    <string name="preset_treble_detail">高频解析</string>
+    <string name="preset_anc_comp">降噪补偿</string>
+    <string name="preset_custom">自定义</string>
+    <string name="preset_peq_default">自定义 PEQ</string>
+    <string name="autoeq_imported_name">已导入 AutoEQ</string>
+    <string name="autoeq_pasted_name">已粘贴 AutoEQ</string>
+    <string name="autoeq_clipboard_empty">剪贴板为空。</string>
+    <string name="autoeq_file_unreadable">无法读取该文件。</string>
+    <string name="autoeq_read_error">读取错误：%1$s</string>
+    <string name="autoeq_invalid_file">文件无效</string>
+    <string name="autoeq_peq_imported">已导入 %1$d 个 PEQ 滤波器%2$s。</string>
+    <string name="autoeq_peq_skipped_suffix">（已跳过 %1$d 行）</string>
+    <string name="autoeq_graphic_imported">已将 GraphicEQ 曲线映射至 10 段均衡器。</string>
+    <string name="autoeq_error_empty">AutoEQ 文本为空。</string>
+    <string name="autoeq_error_unrecognized">未识别到有效的 AutoEQ 或 GraphicEQ 滤波器。</string>
+    <string name="autoeq_error_invalid_graphic">GraphicEQ 格式无效。</string>
+
+    <!-- Gestures Screen -->
+    <string name="gestures_title">触控手势</string>
+    <string name="gestures_subtitle">官方硬件触控 · HIFIMAN Svanar Wireless（第一代）</string>
+    <string name="gesture_1_side">左或右</string>
+    <string name="gesture_1_tap">单击</string>
+    <string name="gesture_1_action">播放 / 暂停</string>
+    <string name="gesture_1_detail">轻触左耳或右耳触控区域均可控制。</string>
+    <string name="gesture_2_side">左或右</string>
+    <string name="gesture_2_tap">双击</string>
+    <string name="gesture_2_action">上一曲 / 接听挂断</string>
+    <string name="gesture_2_detail">切换上一曲，或接听/挂断通话。</string>
+    <string name="gesture_3_side">左或右</string>
+    <string name="gesture_3_tap">三击</string>
+    <string name="gesture_3_action">下一曲</string>
+    <string name="gesture_3_detail">任一侧耳机三击即可切换下一曲。</string>
+    <string name="gesture_4_side">左耳</string>
+    <string name="gesture_4_tap">长按 3 秒</string>
+    <string name="gesture_4_action">切换模式</string>
+    <string name="gesture_4_detail">循环切换 Hi-Fi、降噪（−35 dB）与通透模式，需佩戴双耳。</string>
+    <string name="gesture_5_side">右耳</string>
+    <string name="gesture_5_tap">长按 3 秒</string>
+    <string name="gesture_5_action">语音助手</string>
+    <string name="gesture_5_detail">唤醒手机语音助手（来电时为拒接）。</string>
+    <string name="gesture_6_side">左或右</string>
+    <string name="gesture_6_tap">长按 3 秒（来电）</string>
+    <string name="gesture_6_action">拒接来电</string>
+    <string name="gesture_6_detail">无需拿出手机即可直接拒接来电。</string>
+    <string name="gestures_reset_title">蓝牙重置</string>
+    <string name="gestures_reset_body">将两只耳机放回打开的充电盒中，长按充电盒按键约 10 秒直至指示灯闪烁，然后在手机蓝牙设置中取消配对即可。</string>
+
+    <!-- Specs Screen -->
+    <string name="specs_title">硬件规格</string>
+    <string name="specs_subtitle">HIFIMAN Svanar Wireless · 第一代</string>
+    <string name="specs_device_label">当前设备</string>
+    <string name="specs_not_connected">未连接</string>
+    <string name="spec_1_label">频响范围</string>
+    <string name="spec_1_value">10 Hz – 35 kHz</string>
+    <string name="spec_2_label">发声单元</string>
+    <string name="spec_2_value">拓扑振膜动圈</string>
+    <string name="spec_2_note">纳米粒子涂层振膜</string>
+    <string name="spec_3_label">音频解码</string>
+    <string name="spec_3_value">喜马拉雅 R2R DAC</string>
+    <string name="spec_3_note">内置分立式架构</string>
+    <string name="spec_4_label">蓝牙</string>
+    <string name="spec_4_value">5.2 版本</string>
+    <string name="spec_4_note">标称传输距离 ~15 米</string>
+    <string name="spec_5_label">支持编码</string>
+    <string name="spec_5_value">LDAC · AAC · SBC</string>
+    <string name="spec_6_label">主动降噪深度</string>
+    <string name="spec_6_value">最高 35 dB</string>
+    <string name="spec_7_label">Hi-Fi 模式续航</string>
+    <string name="spec_7_value">最长 4 小时</string>
+    <string name="spec_8_label">降噪模式续航</string>
+    <string name="spec_8_value">最长 6 小时</string>
+    <string name="spec_9_label">通透模式续航</string>
+    <string name="spec_9_value">最长 7 小时</string>
+    <string name="spec_10_label">充电时间</string>
+    <string name="spec_10_value">1 小时 / 3 小时</string>
+    <string name="spec_10_note">耳机 / 充电盒</string>
+    <string name="spec_11_label">防水等级</string>
+    <string name="spec_11_value">IPX5</string>
+</resources>

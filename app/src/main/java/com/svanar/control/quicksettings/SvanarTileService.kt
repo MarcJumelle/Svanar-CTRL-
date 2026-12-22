@@ -5,8 +5,10 @@ import android.content.Context
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import com.svanar.control.R
 import com.svanar.control.audio.SvanarAudioService
 import com.svanar.control.data.SvanarRepository
+import com.svanar.control.ui.localizedActivePresetName
 import com.svanar.control.widget.SvanarWidgetProvider
 
 /**
@@ -45,9 +47,13 @@ class SvanarTileService : TileService() {
         val active = settings.eqServiceEnabled && !settings.bypass
 
         tile.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = "Svanar EQ"
+        tile.label = getString(R.string.tile_label)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            tile.subtitle = if (active) settings.activePresetName() else "En pause"
+            tile.subtitle = if (active) {
+                settings.localizedActivePresetName(applicationContext)
+            } else {
+                getString(R.string.eq_status_paused)
+            }
         }
         tile.updateTile()
     }

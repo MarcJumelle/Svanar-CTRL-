@@ -51,16 +51,22 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.svanar.control.BuildConfig
+import com.svanar.control.R
 import com.svanar.control.data.EqMode
 import com.svanar.control.data.EqPreset
 import com.svanar.control.data.ParametricEq
 import com.svanar.control.data.PeqBand
 import com.svanar.control.data.PeqFilterType
 import com.svanar.control.data.PersistedSettings
+import com.svanar.control.ui.localizedLabel
+import com.svanar.control.ui.localizedName
 import com.svanar.control.ui.theme.AlertCoral
 import com.svanar.control.ui.theme.Brass
 import com.svanar.control.ui.theme.BrassSoft
@@ -95,6 +101,7 @@ fun EqualizerScreen(
     onCopyWavelet: () -> Unit,
     onCopyApo: () -> Unit
 ) {
+    val context = LocalContext.current
     val scrollState = rememberScrollState()
     val presetScroll = rememberScrollState()
     var newPresetName by remember { mutableStateOf("") }
@@ -138,14 +145,17 @@ fun EqualizerScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (settings.eqMode == EqMode.PARAMETRIC) "Égaliseur paramétrique" else "Égaliseur 10 bandes",
+                            text = stringResource(
+                                if (settings.eqMode == EqMode.PARAMETRIC) R.string.eq_parametric_title
+                                else R.string.eq_graphic_title
+                            ),
                             style = MaterialTheme.typography.headlineMedium
                         )
                         Text(
                             text = if (settings.eqMode == EqMode.PARAMETRIC) {
-                                "${settings.peqBands.size} filtres · Rendu ISO 31 bandes"
+                                stringResource(R.string.eq_parametric_subtitle, settings.peqBands.size)
                             } else {
-                                "DynamicsProcessing · ±12 dB"
+                                stringResource(R.string.eq_graphic_subtitle)
                             },
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -156,7 +166,9 @@ fun EqualizerScreen(
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Text(
-                            text = if (settings.bypass) "Inactif" else "Actif (A/B)",
+                            text = stringResource(
+                                if (settings.bypass) R.string.eq_bypass_off else R.string.eq_bypass_on
+                            ),
                             color = if (settings.bypass) Titanium else BrassSoft
                         )
                     }
@@ -185,7 +197,7 @@ fun EqualizerScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = mode.label,
+                                text = mode.localizedLabel(context),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (active) Obsidian else Ivory,
                                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
@@ -209,7 +221,7 @@ fun EqualizerScreen(
                             FilterChip(
                                 selected = selected,
                                 onClick = { onApplyPreset(preset) },
-                                label = { Text(preset.name, maxLines = 1) },
+                                label = { Text(preset.localizedName(context), maxLines = 1) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = Brass,
                                     selectedLabelColor = Obsidian,
@@ -227,7 +239,9 @@ fun EqualizerScreen(
                     ) {
                         TextButton(onClick = { showSaveRow = !showSaveRow }) {
                             Text(
-                                text = if (showSaveRow) "Annuler" else "+ Enregistrer ce profil",
+                                text = stringResource(
+                                    if (showSaveRow) R.string.eq_cancel else R.string.eq_save_profile_btn
+                                ),
                                 color = Brass
                             )
                         }
@@ -236,7 +250,7 @@ fun EqualizerScreen(
                         }
                         if (currentCustom != null) {
                             TextButton(onClick = { onDeleteCustomPreset(currentCustom.id) }) {
-                                Text("Supprimer", color = AlertCoral)
+                                Text(stringResource(R.string.eq_delete), color = AlertCoral)
                             }
                         }
                     }
@@ -250,7 +264,7 @@ fun EqualizerScreen(
                             OutlinedTextField(
                                 value = newPresetName,
                                 onValueChange = { newPresetName = it },
-                                placeholder = { Text("Nom du profil") },
+                                placeholder = { Text(stringResource(R.string.eq_profile_name_hint)) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
@@ -263,7 +277,7 @@ fun EqualizerScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = Brass, contentColor = Obsidian),
                                 shape = RoundedCornerShape(10.dp)
                             ) {
-                                Text("Sauver", fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.eq_save), fontWeight = FontWeight.SemiBold)
                             }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
@@ -311,9 +325,9 @@ fun EqualizerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Préamp",
+                            text = stringResource(R.string.eq_preamp),
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.width(54.dp)
+                            modifier = Modifier.width(60.dp)
                         )
                         Slider(
                             value = settings.preampDb,
@@ -356,7 +370,7 @@ fun EqualizerScreen(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Importer .txt", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(stringResource(R.string.eq_import_txt), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = { importFeedback = onImportAutoEqClipboard() },
@@ -364,7 +378,7 @@ fun EqualizerScreen(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Coller AutoEQ", color = BrassSoft, maxLines = 1)
+                            Text(stringResource(R.string.eq_paste_autoeq), color = BrassSoft, maxLines = 1)
                         }
                     }
 
@@ -414,7 +428,7 @@ fun EqualizerScreen(
                                     val newId = onAddPeqBand()
                                     if (newId != null) selectedPeqBandId = newId
                                 },
-                                label = { Text("+ Filtre", maxLines = 1) },
+                                label = { Text(stringResource(R.string.eq_add_filter), maxLines = 1) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     containerColor = Obsidian,
                                     labelColor = BrassSoft
@@ -437,8 +451,18 @@ fun EqualizerScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    val profileDisplayName = when (settings.peqProfileName) {
+                                        "", "PEQ personnalisé" -> stringResource(R.string.preset_peq_default)
+                                        "AutoEQ importé" -> stringResource(R.string.autoeq_imported_name)
+                                        "AutoEQ collé" -> stringResource(R.string.autoeq_pasted_name)
+                                        else -> settings.peqProfileName
+                                    }
                                     Text(
-                                        text = "Filtre ${bands.indexOfFirst { it.id == selectedBand.id } + 1} · ${settings.peqProfileName}",
+                                        text = stringResource(
+                                            R.string.eq_filter_header,
+                                            bands.indexOfFirst { it.id == selectedBand.id } + 1,
+                                            profileDisplayName
+                                        ),
                                         style = MaterialTheme.typography.titleSmall,
                                         color = BrassSoft,
                                         maxLines = 1,
@@ -465,7 +489,7 @@ fun EqualizerScreen(
                                             onClick = {
                                                 onUpdatePeqBand(selectedBand.id) { it.copy(type = type) }
                                             },
-                                            label = { Text(type.label, maxLines = 1) },
+                                            label = { Text(type.localizedLabel(context), maxLines = 1) },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = Brass,
                                                 selectedLabelColor = Obsidian,
@@ -484,7 +508,7 @@ fun EqualizerScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Fréq.",
+                                        text = stringResource(R.string.eq_freq_short),
                                         style = MaterialTheme.typography.bodySmall,
                                         modifier = Modifier.width(46.dp)
                                     )
@@ -514,7 +538,7 @@ fun EqualizerScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Gain",
+                                        text = stringResource(R.string.eq_gain_label),
                                         style = MaterialTheme.typography.bodySmall,
                                         modifier = Modifier.width(46.dp)
                                     )
@@ -543,7 +567,7 @@ fun EqualizerScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Q",
+                                        text = stringResource(R.string.eq_q_label),
                                         style = MaterialTheme.typography.bodySmall,
                                         modifier = Modifier.width(46.dp)
                                     )
@@ -575,7 +599,7 @@ fun EqualizerScreen(
                                         onResetPeqBands()
                                         importFeedback = null
                                     }) {
-                                        Text("Réinitialiser", color = Titanium)
+                                        Text(stringResource(R.string.eq_reset), color = Titanium)
                                     }
                                     if (bands.size > 1) {
                                         TextButton(onClick = {
@@ -583,7 +607,7 @@ fun EqualizerScreen(
                                             onRemovePeqBand(selectedBand.id)
                                             selectedPeqBandId = fallback
                                         }) {
-                                            Text("Supprimer ce filtre", color = AlertCoral)
+                                            Text(stringResource(R.string.eq_remove_filter), color = AlertCoral)
                                         }
                                     }
                                 }
@@ -598,9 +622,9 @@ fun EqualizerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Préamp",
+                            text = stringResource(R.string.eq_preamp),
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.width(54.dp)
+                            modifier = Modifier.width(60.dp)
                         )
                         Slider(
                             value = settings.peqPreampDb,
@@ -630,17 +654,17 @@ fun EqualizerScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
-                Text("Profil auto par application", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.eq_auto_app_title), style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Bascule automatiquement l’égaliseur dès qu’une application démarre la lecture.",
+                    text = stringResource(R.string.eq_auto_app_subtitle),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
                 if (configurableApps.isEmpty()) {
                     Text(
-                        text = "Lancez une application audio pour créer votre première règle automatique.",
+                        text = stringResource(R.string.eq_auto_app_empty),
                         style = MaterialTheme.typography.bodySmall,
                         color = Titanium
                     )
@@ -665,7 +689,7 @@ fun EqualizerScreen(
                                 FilterChip(
                                     selected = assignedId == null,
                                     onClick = { onSetAutoPresetForApp(appName, null) },
-                                    label = { Text("Manuel", maxLines = 1) },
+                                    label = { Text(stringResource(R.string.eq_auto_app_manual), maxLines = 1) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = Brass,
                                         selectedLabelColor = Obsidian,
@@ -677,7 +701,7 @@ fun EqualizerScreen(
                                     FilterChip(
                                         selected = assignedId == preset.id,
                                         onClick = { onSetAutoPresetForApp(appName, preset.id) },
-                                        label = { Text(preset.name, maxLines = 1) },
+                                        label = { Text(preset.localizedName(context), maxLines = 1) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = Brass,
                                             selectedLabelColor = Obsidian,
@@ -704,14 +728,13 @@ fun EqualizerScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
-                Text("Export AutoEQ / Wavelet", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.eq_export_title), style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = if (settings.eqMode == EqMode.PARAMETRIC) {
-                        "Copie vos filtres paramétriques au format Equalizer APO / AutoEQ (.txt)."
-                    } else {
-                        "Copie la courbe exacte au format GraphicEQ compatible Wavelet / Equalizer APO."
-                    },
+                    text = stringResource(
+                        if (settings.eqMode == EqMode.PARAMETRIC) R.string.eq_export_desc_peq
+                        else R.string.eq_export_desc_graphic
+                    ),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -719,10 +742,10 @@ fun EqualizerScreen(
                     onClick = {
                         if (settings.eqMode == EqMode.PARAMETRIC) {
                             onCopyApo()
-                            copiedFeedback = "Filtres PEQ copiés au format Equalizer APO"
+                            copiedFeedback = context.getString(R.string.eq_export_copied_peq)
                         } else {
                             onCopyWavelet()
-                            copiedFeedback = "GraphicEQ copié dans le presse-papiers"
+                            copiedFeedback = context.getString(R.string.eq_export_copied_graphic)
                         }
                     },
                     border = BorderStroke(1.dp, Brass),
@@ -730,14 +753,37 @@ fun EqualizerScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = copiedFeedback ?: if (settings.eqMode == EqMode.PARAMETRIC) {
-                            "Copier en Equalizer APO (.txt)"
-                        } else {
-                            "Copier pour Wavelet"
-                        },
+                        text = copiedFeedback ?: stringResource(
+                            if (settings.eqMode == EqMode.PARAMETRIC) R.string.eq_export_btn_peq
+                            else R.string.eq_export_btn_graphic
+                        ),
                         color = BrassSoft
                     )
                 }
+            }
+        }
+
+        // About EQ engine
+        Surface(
+            color = Graphite,
+            shape = RoundedCornerShape(22.dp),
+            border = BorderStroke(1.dp, Hairline),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(stringResource(R.string.eq_about_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(R.string.eq_about_body),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    text = stringResource(R.string.eq_about_version, BuildConfig.VERSION_NAME),
+                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.labelMedium
+                )
             }
         }
 

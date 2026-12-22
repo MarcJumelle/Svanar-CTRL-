@@ -13,6 +13,8 @@ import androidx.core.content.ContextCompat
 import com.svanar.control.MainActivity
 import com.svanar.control.R
 import com.svanar.control.data.ListeningMode
+import com.svanar.control.ui.formatDurationLocalized
+import com.svanar.control.ui.localizedLabel
 
 /**
  * Posts and clears low-battery notifications for HIFIMAN Svanar Wireless earbuds.
@@ -51,12 +53,17 @@ object BatteryAlertNotifier {
         )
 
         val remainingMinutes = mode.estimateRemainingMinutes(percent)
-        val durationText = formatMinutes(remainingMinutes)
-        val body = "Autonomie estimée : $durationText (${mode.label}). Pensez à recharger vos écouteurs."
+        val durationText = formatDurationLocalized(context, remainingMinutes)
+        val title = context.getString(R.string.battery_alert_title, percent)
+        val body = context.getString(
+            R.string.battery_alert_body,
+            durationText,
+            mode.localizedLabel(context)
+        )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_battery)
-            .setContentTitle("Batterie Svanar faible ($percent %)")
+            .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pendingIntent)
@@ -90,12 +97,5 @@ object BatteryAlertNotifier {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
         }
-    }
-
-    private fun formatMinutes(minutes: Int): String {
-        val safe = minutes.coerceAtLeast(0)
-        val h = safe / 60
-        val m = safe % 60
-        return if (h == 0) "$m min" else "${h} h ${m.toString().padStart(2, '0')}"
     }
 }
