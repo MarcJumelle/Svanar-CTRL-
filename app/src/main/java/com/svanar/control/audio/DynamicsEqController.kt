@@ -6,7 +6,7 @@ import com.svanar.control.data.EqPreset
 
 /**
  * Wraps Android's native DynamicsProcessing (API 28+) to apply a 10-band EQ,
- * preamp input gain, and soft limiter to Tidal and other media audio sessions.
+ * preamp input gain, and soft limiter to active media audio sessions and global output.
  */
 class DynamicsEqController {
     private val effects = mutableMapOf<Int, DynamicsProcessing>()

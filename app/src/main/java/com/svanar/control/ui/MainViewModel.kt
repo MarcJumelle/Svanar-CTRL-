@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.svanar.control.audio.AudioEngineState
 import com.svanar.control.audio.SvanarAudioService
+import com.svanar.control.audio.SvanarMediaListenerService
 import com.svanar.control.bluetooth.BluetoothStatus
 import com.svanar.control.bluetooth.SvanarBluetoothMonitor
 import com.svanar.control.data.EqPreset
@@ -29,9 +30,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val bluetoothStatus: StateFlow<BluetoothStatus> = bluetoothMonitor.status
     val audioState: StateFlow<AudioEngineState> = SvanarAudioService.state
+    val playingApps: StateFlow<List<String>> = SvanarMediaListenerService.playingApps
+    val mediaAccessGranted: StateFlow<Boolean> = SvanarMediaListenerService.listenerEnabled
 
     init {
         bluetoothMonitor.start()
+        SvanarMediaListenerService.refreshSnapshot(appContext)
         if (_settings.value.eqServiceEnabled) {
             SvanarAudioService.startOrUpdate(appContext, SvanarAudioService.ACTION_START)
         }
@@ -51,6 +55,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshBluetooth() {
         bluetoothMonitor.refresh()
+        SvanarMediaListenerService.refreshSnapshot(appContext)
+    }
+
+    fun refreshMediaAccess() {
+        SvanarMediaListenerService.refreshSnapshot(appContext)
     }
 
     fun allPresets(): List<EqPreset> = EqPreset.BUILTIN + _settings.value.customPresets
@@ -88,10 +97,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             SvanarAudioService.stop(appContext)
         }
-    }
-
-    fun setGlobalSessionEnabled(enabled: Boolean) {
-        updateSettingsAndSyncAudio { copy(globalSessionEnabled = enabled) }
     }
 
     fun setAutoEnableOnSvanar(enabled: Boolean) {

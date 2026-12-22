@@ -25,18 +25,17 @@ import kotlinx.coroutines.flow.asStateFlow
 
 data class AudioEngineState(
     val isRunning: Boolean = false,
-    val attachedPackages: List<String> = emptyList(),
-    val globalSessionActive: Boolean = false,
+    val attachedAppNames: List<String> = emptyList(),
     val lastError: String? = null
 )
 
 /**
- * Foreground Service keeping the DynamicsProcessing 10-band EQ attached to Tidal
- * (via AUDIO_EFFECT_CONTROL_SESSION broadcasts) and/or the global audio output mix (session 0).
+ * Foreground Service keeping the DynamicsProcessing 10-band EQ attached to
+ * active app audio sessions and the global audio output mix.
  */
 class SvanarAudioService : Service() {
     private val eqController = DynamicsEqController()
-    private val packageBySession = mutableMapOf<Int, String>()
+    private val appNameBySession = mutableMapOf<Int, String>()
     private lateinit var repository: SvanarRepository
     private var receiverRegistered = false
 
@@ -45,19 +44,20 @@ class SvanarAudioService : Service() {
             val action = intent?.action ?: return
             val sessionId = intent.getIntExtra(AudioEffect.EXTRA_AUDIO_SESSION, AudioEffect.ERROR_BAD_VALUE)
             if (sessionId == AudioEffect.ERROR_BAD_VALUE || sessionId < 0) return
-            val pkg = intent.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME) ?: "App audio"
+            val pkg = intent.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME) ?: return
+            val appName = AppLabelResolver.resolve(applicationContext, pkg)
 
             when (action) {
                 AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION -> {
                     if (eqController.attachSession(sessionId)) {
-                        packageBySession[sessionId] = pkg
+                        appNameBySession[sessionId] = appName
                         publishState()
                     }
                 }
 
                 AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION -> {
                     eqController.detachSession(sessionId)
-                    packageBySession.remove(sessionId)
+                    appNameBySession.remove(sessionId)
                     publishState()
                 }
             }
@@ -94,7 +94,7 @@ class SvanarAudioService : Service() {
     override fun onDestroy() {
         unregisterSessionReceiver()
         eqController.releaseAll()
-        packageBySession.clear()
+        appNameBySession.clear()
         _state.value = AudioEngineState(isRunning = false)
         super.onDestroy()
     }
@@ -114,7 +114,7 @@ class SvanarAudioService : Service() {
     private fun stopForegroundAndRelease() {
         unregisterSessionReceiver()
         eqController.releaseAll()
-        packageBySession.clear()
+        appNameBySession.clear()
         _state.value = AudioEngineState(isRunning = false)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -124,15 +124,11 @@ class SvanarAudioService : Service() {
         val settings = repository.load()
         eqController.updateSettings(settings.gains, settings.preampDb, settings.bypass)
 
-        var error: String? = null
-        if (settings.globalSessionEnabled) {
-            val attached = eqController.attachSession(GLOBAL_SESSION_ID)
-            if (!attached) {
-                error = "Sortie globale (session 0) restreinte par cette ROM Android. " +
-                    "Lancez Tidal pour attacher sa session directement."
-            }
+        val attachedGlobal = eqController.attachSession(GLOBAL_SESSION_ID)
+        val error = if (!attachedGlobal && appNameBySession.isEmpty()) {
+            "Sortie globale restreinte par cette ROM Android. L’EQ s’appliquera dès l’ouverture d’une session audio."
         } else {
-            eqController.detachSession(GLOBAL_SESSION_ID)
+            null
         }
 
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -142,11 +138,9 @@ class SvanarAudioService : Service() {
     }
 
     private fun publishState(error: String? = null) {
-        val activeSessions = eqController.activeSessions()
         _state.value = AudioEngineState(
             isRunning = true,
-            attachedPackages = packageBySession.values.distinct(),
-            globalSessionActive = activeSessions.contains(GLOBAL_SESSION_ID),
+            attachedAppNames = appNameBySession.values.filter { it.isNotBlank() }.distinct(),
             lastError = error
         )
     }

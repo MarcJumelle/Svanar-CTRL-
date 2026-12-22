@@ -102,8 +102,8 @@ fun SpecsScreen() {
                 Text("À propos du moteur EQ", style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = "Utilise l’API native Android DynamicsProcessing (API 28+) pour appliquer " +
-                        "un égaliseur 10 bandes avec limiteur anti-écrêtage sur Tidal, Spotify et " +
-                        "les flux LDAC. Le changement ANC / Hi-Fi / Transparence reste matériel sur la 1re gén.",
+                        "un égaliseur 10 bandes avec limiteur anti-écrêtage sur vos applications " +
+                        "audio en Bluetooth. Le changement ANC / Hi-Fi / Transparence reste matériel sur la 1re gén.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(

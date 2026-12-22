@@ -10,7 +10,6 @@ data class PersistedSettings(
     val preampDb: Float = 0f,
     val bypass: Boolean = false,
     val eqServiceEnabled: Boolean = true,
-    val globalSessionEnabled: Boolean = true,
     val autoEnableOnSvanar: Boolean = true,
     val activePresetId: String = "neutral",
     val listeningMode: ListeningMode = ListeningMode.HIFI,
@@ -30,7 +29,6 @@ class SvanarRepository(context: Context) {
             preampDb = prefs.getFloat(KEY_PREAMP, 0f).coerceIn(EqPreset.MIN_PREAMP_DB, EqPreset.MAX_PREAMP_DB),
             bypass = prefs.getBoolean(KEY_BYPASS, false),
             eqServiceEnabled = prefs.getBoolean(KEY_SERVICE_ENABLED, true),
-            globalSessionEnabled = prefs.getBoolean(KEY_GLOBAL_SESSION, true),
             autoEnableOnSvanar = prefs.getBoolean(KEY_AUTO_SVANAR, true),
             activePresetId = prefs.getString(KEY_PRESET_ID, "neutral") ?: "neutral",
             listeningMode = ListeningMode.fromId(prefs.getString(KEY_MODE, ListeningMode.HIFI.id)),
@@ -46,7 +44,6 @@ class SvanarRepository(context: Context) {
             .putFloat(KEY_PREAMP, settings.preampDb)
             .putBoolean(KEY_BYPASS, settings.bypass)
             .putBoolean(KEY_SERVICE_ENABLED, settings.eqServiceEnabled)
-            .putBoolean(KEY_GLOBAL_SESSION, settings.globalSessionEnabled)
             .putBoolean(KEY_AUTO_SVANAR, settings.autoEnableOnSvanar)
             .putString(KEY_PRESET_ID, settings.activePresetId)
             .putString(KEY_MODE, settings.listeningMode.id)
@@ -120,7 +117,6 @@ class SvanarRepository(context: Context) {
         private const val KEY_PREAMP = "preamp_db"
         private const val KEY_BYPASS = "bypass"
         private const val KEY_SERVICE_ENABLED = "service_enabled"
-        private const val KEY_GLOBAL_SESSION = "global_session_enabled"
         private const val KEY_AUTO_SVANAR = "auto_enable_svanar"
         private const val KEY_PRESET_ID = "active_preset_id"
         private const val KEY_MODE = "listening_mode"

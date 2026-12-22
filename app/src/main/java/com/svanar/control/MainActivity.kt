@@ -1,8 +1,10 @@
 package com.svanar.control
 
 import android.Manifest
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -21,6 +23,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +31,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.svanar.control.ui.MainViewModel
@@ -61,9 +68,14 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val bluetoothStatus by viewModel.bluetoothStatus.collectAsStateWithLifecycle()
     val audioState by viewModel.audioState.collectAsStateWithLifecycle()
+    val playingApps by viewModel.playingApps.collectAsStateWithLifecycle()
+    val mediaAccessGranted by viewModel.mediaAccessGranted.collectAsStateWithLifecycle()
 
     var currentTab by remember { mutableStateOf(SvanarTab.CONTROL) }
 
@@ -81,6 +93,16 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshMediaAccess()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     Scaffold(
@@ -111,6 +133,8 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
                     settings = settings,
                     bluetoothStatus = bluetoothStatus,
                     audioState = audioState,
+                    playingApps = playingApps,
+                    mediaAccessGranted = mediaAccessGranted,
                     activePresetName = viewModel.activePresetName(),
                     onRequestBluetoothPermission = {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -119,9 +143,11 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
                             viewModel.refreshBluetooth()
                         }
                     },
+                    onOpenMediaAccessSettings = {
+                        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    },
                     onRefreshBluetooth = viewModel::refreshBluetooth,
                     onToggleEqService = viewModel::setEqServiceEnabled,
-                    onToggleGlobalSession = viewModel::setGlobalSessionEnabled,
                     onToggleAutoSvanar = viewModel::setAutoEnableOnSvanar,
                     onSelectMode = viewModel::setListeningMode,
                     onSetManualBattery = viewModel::setManualBattery,

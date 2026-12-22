@@ -2,11 +2,12 @@
 
 Application Android native (Kotlin + Jetpack Compose) dédiée aux **HIFIMAN Svanar Wireless (1re génération)**.
 
-Elle fournit un **égaliseur global 10 bandes** compatible **Tidal / LDAC** via l’API Android native `DynamicsProcessing` (API 28+), la détection automatique **Bluetooth A2DP**, la lecture du **niveau de batterie HFP réel** et un suivi d’autonomie basé sur les courbes officielles des modes Hi-Fi, ANC et Transparence.
+Elle fournit un **égaliseur global 10 bandes** compatible avec toutes vos applications audio (Tidal, YouTube Music, Spotify, etc.) en Bluetooth **LDAC / AAC / SBC** via l’API Android native `DynamicsProcessing` (API 28+), la détection automatique **Bluetooth A2DP**, la lecture du **niveau de batterie HFP réel** et un suivi d’autonomie basé sur les courbes officielles des modes Hi-Fi, ANC et Transparence.
 
 ## Fonctionnalités
 
-- **Égaliseur global Tidal / LDAC (`DynamicsProcessing`)** : 10 bandes (`32 Hz` à `16 kHz`, `±12 dB`), préamplificateur (`±6 dB`), limiteur anti-écrêtage, contournement instantané A/B et fallback sur la sortie globale (`sessionId = 0`).
+- **Égaliseur global (`DynamicsProcessing`)** : 10 bandes (`32 Hz` à `16 kHz`, `±12 dB`), préamplificateur (`±6 dB`), limiteur anti-écrêtage, contournement instantané A/B et attachement automatique à la sortie globale et aux sessions audio actives.
+- **Détection des apps en lecture** : affiche le nom réel de l’application qui diffuse de la musique (via `MediaSessionManager` et `ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION`), et reste vide lorsqu’aucune lecture n’est en cours.
 - **Détection Bluetooth & batterie réelle** : repère automatiquement les *Svanar Wireless*, affiche le pourcentage de batterie HFP signalé par Android et active l’EQ au branchement.
 - **Préréglages & export AutoEQ / Wavelet** : 6 profils calibrés, sauvegarde de profils personnels et copie directe au format `GraphicEQ:`.
 - **Guide des commandes tactiles & fiche technique** : aide-mémoire officiel 1re génération et procédure de réinitialisation Bluetooth.
@@ -57,10 +58,10 @@ gradle wrapper --gradle-version 8.10.2
 
 L’APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Configuration Tidal + LDAC recommandée
+## Configuration audio recommandée
 
 1. Autorisez les permissions **Bluetooth** et **Notifications** au premier lancement.
-2. Activez **Moteur EQ global** (et laissez **Mode session globale** activé si votre ROM empêche la diffusion de session par Tidal).
+2. Activez **Moteur EQ global** et accordez l’accès à la **détection des apps en lecture** si vous souhaitez voir le nom de l’application active (YouTube Music, Tidal, Spotify, etc.).
 3. Dans les options développeur Android, réglez la qualité **LDAC** sur *Qualité audio (990/909 kbps)* ou *Meilleur effort*.
 
 ## Structure du projet

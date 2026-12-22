@@ -165,7 +165,7 @@ function renderHtml(data) {
       <h1>Svanar Control (Projet Android)</h1>
       <p class="muted">
         Ce dépôt contient l’application Android native <strong>Kotlin + Jetpack Compose</strong>
-        (EQ global <strong>Tidal / LDAC</strong> via <code>DynamicsProcessing</code>, détection Bluetooth,
+        (EQ global via <code>DynamicsProcessing</code>, détection des apps en lecture, Bluetooth,
         batterie HFP, tests JUnit, Android Lint et CI GitHub Actions).
       </p>
       <div class="stats">

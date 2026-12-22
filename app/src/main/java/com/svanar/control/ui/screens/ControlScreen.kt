@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,11 +50,13 @@ fun ControlScreen(
     settings: PersistedSettings,
     bluetoothStatus: BluetoothStatus,
     audioState: AudioEngineState,
+    playingApps: List<String>,
+    mediaAccessGranted: Boolean,
     activePresetName: String,
     onRequestBluetoothPermission: () -> Unit,
+    onOpenMediaAccessSettings: () -> Unit,
     onRefreshBluetooth: () -> Unit,
     onToggleEqService: (Boolean) -> Unit,
-    onToggleGlobalSession: (Boolean) -> Unit,
     onToggleAutoSvanar: (Boolean) -> Unit,
     onSelectMode: (ListeningMode) -> Unit,
     onSetManualBattery: (Int) -> Unit,
@@ -68,6 +71,7 @@ fun ControlScreen(
         "Estimation manuelle"
     }
     val remainingMin = settings.listeningMode.estimateRemainingMinutes(effectiveBattery)
+    val activeAudioApps = (playingApps + audioState.attachedAppNames).distinct()
 
     Column(
         modifier = Modifier
@@ -76,7 +80,7 @@ fun ControlScreen(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Connection & live Tidal EQ card
+        // Connection card
         Surface(
             color = Graphite,
             shape = RoundedCornerShape(22.dp),
@@ -132,7 +136,7 @@ fun ControlScreen(
             }
         }
 
-        // Global Tidal / System EQ service card
+        // Global EQ service card (app-agnostic)
         Surface(
             color = Graphite,
             shape = RoundedCornerShape(22.dp),
@@ -149,7 +153,7 @@ fun ControlScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Moteur EQ global (Tidal / LDAC)", style = MaterialTheme.typography.titleMedium)
+                        Text("Moteur EQ global", style = MaterialTheme.typography.titleMedium)
                         Text(
                             text = if (settings.eqServiceEnabled && !settings.bypass) {
                                 "Actif · Profil « $activePresetName »"
@@ -171,48 +175,27 @@ fun ControlScreen(
                     )
                 }
 
-                val sessionSummary = buildString {
-                    if (audioState.globalSessionActive) append("Sortie globale (session 0) active")
-                    else append("En attente de session audio")
-                    if (audioState.attachedPackages.isNotEmpty()) {
-                        append(" · ")
-                        append(audioState.attachedPackages.joinToString(", "))
+                // Display active playing app names only when playback/audio session is active
+                if (activeAudioApps.isNotEmpty()) {
+                    Text(
+                        text = activeAudioApps.joinToString(" · "),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = BrassSoft
+                    )
+                } else if (!mediaAccessGranted) {
+                    TextButton(
+                        onClick = onOpenMediaAccessSettings,
+                        modifier = Modifier.align(Alignment.Start)
+                    ) {
+                        Text(
+                            text = "Autoriser la détection des apps en lecture",
+                            color = BrassSoft
+                        )
                     }
                 }
-                Text(
-                    text = sessionSummary,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (audioState.globalSessionActive || audioState.attachedPackages.isNotEmpty()) {
-                        BrassSoft
-                    } else {
-                        Titanium
-                    }
-                )
 
                 audioState.lastError?.let { error ->
                     Text(text = error, style = MaterialTheme.typography.bodySmall, color = AlertCoral)
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Mode session globale (fallback)", style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            "Applique l’EQ même si Tidal n’émet pas sa session.",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                    Switch(
-                        checked = settings.globalSessionEnabled,
-                        onCheckedChange = onToggleGlobalSession,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Obsidian,
-                            checkedTrackColor = Brass
-                        )
-                    )
                 }
 
                 Row(
