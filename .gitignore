@@ -1,8 +1,29 @@
-node_modules/
+# Gradle & build outputs
+.gradle/
 build/
-dist/
-coverage/
+app/build/
+captures/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Keystores & local signing secrets
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
 .DS_Store
+.externalNativeBuild/
+.navigation/
+.vscode/
+
+# Logs & temporary files
 *.log
-.env*
-!.env.example
+hs_err_pid*
+replay_pid*

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Svanar Control</string>
+    <string name="notification_channel_name">Moteur EQ Svanar</string>
+    <string name="notification_channel_desc">Maintient l’égaliseur global actif pour Tidal et les autres applications audio.</string>
+    <string name="notification_title">Svanar Control actif</string>
+    <string name="notification_text_global">Égaliseur global actif (Tidal / LDAC)</string>
+    <string name="notification_text_bypass">Égaliseur en pause (contourné)</string>
+</resources>
