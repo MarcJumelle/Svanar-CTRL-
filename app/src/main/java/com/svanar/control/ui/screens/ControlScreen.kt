@@ -52,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -121,6 +122,7 @@ fun ControlScreen(
     } else {
         stringResource(R.string.control_battery_source_manual)
     }
+    val svanarConnected = bluetoothStatus.isSvanar
     val remainingMin = settings.listeningMode.estimateRemainingMinutes(effectiveBattery)
     val activeAudioApps = (playingApps + audioState.attachedAppNames).distinct()
 
@@ -296,7 +298,9 @@ fun ControlScreen(
             color = Graphite,
             shape = RoundedCornerShape(22.dp),
             border = BorderStroke(1.dp, Hairline),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(if (svanarConnected) 1f else 0.42f)
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Row(
@@ -306,11 +310,13 @@ fun ControlScreen(
                 ) {
                     Text(
                         text = stringResource(R.string.control_listening_mode_title),
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (svanarConnected) Ivory else Titanium
                     )
                     Text(
                         text = stringResource(R.string.control_hours_max, settings.listeningMode.maxHours.roundToInt()),
-                        style = MaterialTheme.typography.labelMedium
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Titanium
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -326,9 +332,12 @@ fun ControlScreen(
                         val active = settings.listeningMode == mode
                         Button(
                             onClick = { onSelectMode(mode) },
+                            enabled = svanarConnected,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (active) Brass else Obsidian,
-                                contentColor = if (active) Obsidian else Titanium
+                                contentColor = if (active) Obsidian else Titanium,
+                                disabledContainerColor = if (active) Hairline else Obsidian,
+                                disabledContentColor = Titanium
                             ),
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.weight(1f)
@@ -345,12 +354,13 @@ fun ControlScreen(
                 Text(
                     text = settings.listeningMode.localizedSummary(context),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Ivory
+                    color = if (svanarConnected) Ivory else Titanium
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.control_mode_hint_3s),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Titanium
                 )
             }
         }
@@ -488,7 +498,9 @@ fun ControlScreen(
             color = Graphite,
             shape = RoundedCornerShape(22.dp),
             border = BorderStroke(1.dp, Hairline),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(if (svanarConnected) 1f else 0.42f)
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Row(
@@ -497,14 +509,22 @@ fun ControlScreen(
                     verticalAlignment = Alignment.Bottom
                 ) {
                     Column {
-                        Text(stringResource(R.string.control_battery_title), style = MaterialTheme.typography.titleMedium)
-                        Text(batterySource, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            text = stringResource(R.string.control_battery_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (svanarConnected) Ivory else Titanium
+                        )
+                        Text(batterySource, style = MaterialTheme.typography.bodySmall, color = Titanium)
                     }
                     Text(
                         text = "$effectiveBattery %",
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (effectiveBattery <= settings.batteryAlertThreshold) AlertCoral else Brass,
+                        color = when {
+                            !svanarConnected -> Titanium
+                            effectiveBattery <= settings.batteryAlertThreshold -> AlertCoral
+                            else -> Brass
+                        },
                         style = MaterialTheme.typography.headlineMedium
                     )
                 }
@@ -515,16 +535,24 @@ fun ControlScreen(
                         formatDurationLocalized(context, remainingMin),
                         settings.listeningMode.localizedLabel(context)
                     ),
-                    style = MaterialTheme.typography.labelMedium
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Titanium
                 )
                 if (bluetoothStatus.batteryPercent == null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Slider(
                         value = settings.manualBatteryPercent.toFloat(),
                         onValueChange = { onSetManualBattery(it.roundToInt()) },
+                        enabled = svanarConnected,
                         valueRange = 0f..100f,
                         steps = 19,
-                        colors = SliderDefaults.colors(thumbColor = Brass, activeTrackColor = Brass)
+                        colors = SliderDefaults.colors(
+                            thumbColor = Brass,
+                            activeTrackColor = Brass,
+                            disabledThumbColor = Titanium,
+                            disabledActiveTrackColor = Hairline,
+                            disabledInactiveTrackColor = Obsidian
+                        )
                     )
                 }
                 val detailedBatteries = listOfNotNull(
@@ -556,22 +584,32 @@ fun ControlScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.control_battery_alerts_title), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = stringResource(R.string.control_battery_alerts_title),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (svanarConnected) Ivory else Titanium
+                        )
                         Text(
                             text = if (settings.batteryAlertsEnabled) {
                                 stringResource(R.string.control_battery_alerts_on, settings.batteryAlertThreshold)
                             } else {
                                 stringResource(R.string.control_battery_alerts_off)
                             },
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Titanium
                         )
                     }
                     Switch(
                         checked = settings.batteryAlertsEnabled,
                         onCheckedChange = onToggleBatteryAlerts,
+                        enabled = svanarConnected,
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Obsidian,
-                            checkedTrackColor = Brass
+                            checkedTrackColor = Brass,
+                            disabledCheckedThumbColor = Obsidian,
+                            disabledCheckedTrackColor = Hairline,
+                            disabledUncheckedThumbColor = Titanium,
+                            disabledUncheckedTrackColor = Obsidian
                         )
                     )
                 }
@@ -589,9 +627,12 @@ fun ControlScreen(
                             val selected = settings.batteryAlertThreshold == threshold
                             Button(
                                 onClick = { onSelectBatteryAlertThreshold(threshold) },
+                                enabled = svanarConnected,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (selected) Brass else Obsidian,
-                                    contentColor = if (selected) Obsidian else Titanium
+                                    contentColor = if (selected) Obsidian else Titanium,
+                                    disabledContainerColor = if (selected) Hairline else Obsidian,
+                                    disabledContentColor = Titanium
                                 ),
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.weight(1f)
@@ -608,11 +649,12 @@ fun ControlScreen(
                     if (!hasNotificationPermission) {
                         TextButton(
                             onClick = onRequestNotificationPermission,
+                            enabled = svanarConnected,
                             modifier = Modifier.padding(top = 4.dp)
                         ) {
                             Text(
                                 text = stringResource(R.string.control_allow_notifications),
-                                color = BrassSoft
+                                color = if (svanarConnected) BrassSoft else Titanium
                             )
                         }
                     }
