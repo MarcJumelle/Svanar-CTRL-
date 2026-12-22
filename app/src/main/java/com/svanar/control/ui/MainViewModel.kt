@@ -9,8 +9,13 @@ import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.svanar.control.audio.AudioEngineState
+import com.svanar.control.audio.MediaPlaybackState
 import com.svanar.control.audio.SvanarAudioService
 import com.svanar.control.audio.SvanarMediaListenerService
+import com.svanar.control.audio.SvanarVolumeMonitor
+import com.svanar.control.audio.VolumeState
+import com.svanar.control.bluetooth.BatteryAlertEvaluator
+import com.svanar.control.bluetooth.BatteryAlertNotifier
 import com.svanar.control.bluetooth.BluetoothStatus
 import com.svanar.control.bluetooth.SvanarBluetoothMonitor
 import com.svanar.control.data.AutoEqImportResult
@@ -35,6 +40,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val appContext = application.applicationContext
     private val repository = SvanarRepository(appContext)
     private val bluetoothMonitor = SvanarBluetoothMonitor(appContext)
+    private val volumeMonitor = SvanarVolumeMonitor(appContext)
 
     private val _settings = MutableStateFlow(repository.load())
     val settings: StateFlow<PersistedSettings> = _settings.asStateFlow()
@@ -42,12 +48,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val bluetoothStatus: StateFlow<BluetoothStatus> = bluetoothMonitor.status
     val audioState: StateFlow<AudioEngineState> = SvanarAudioService.state
     val playingApps: StateFlow<List<String>> = SvanarMediaListenerService.playingApps
+    val mediaState: StateFlow<MediaPlaybackState> = SvanarMediaListenerService.mediaState
     val mediaAccessGranted: StateFlow<Boolean> = SvanarMediaListenerService.listenerEnabled
+    val volumeState: StateFlow<VolumeState> = volumeMonitor.state
+
+    private val _hasNotificationPermission = MutableStateFlow(
+        BatteryAlertNotifier.hasNotificationPermission(appContext)
+    )
+    val hasNotificationPermission: StateFlow<Boolean> = _hasNotificationPermission.asStateFlow()
 
     private var lastAutoMatchedApp: String? = null
 
     init {
         bluetoothMonitor.start()
+        volumeMonitor.start()
         SvanarMediaListenerService.refreshSnapshot(appContext)
         if (_settings.value.eqServiceEnabled) {
             SvanarAudioService.startOrUpdate(appContext, SvanarAudioService.ACTION_START)
@@ -57,6 +71,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (bt.batteryPercent != _settings.value.lastReportedBatteryPercent) {
                     updateSettings { copy(lastReportedBatteryPercent = bt.batteryPercent) }
                     SvanarWidgetProvider.updateAll(appContext)
+                }
+                evaluateBatteryAlert(bt)
+                val liveMode = bt.bleListeningMode
+                if (liveMode != null && liveMode != _settings.value.listeningMode) {
+                    updateSettings { copy(listeningMode = liveMode) }
                 }
                 if (bt.isSvanar && _settings.value.autoEnableOnSvanar && !_settings.value.eqServiceEnabled) {
                     setEqServiceEnabled(true)
@@ -73,11 +92,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         bluetoothMonitor.stop()
+        volumeMonitor.stop()
         super.onCleared()
     }
 
     fun reloadFromStorage() {
         _settings.value = repository.load()
+        volumeMonitor.refresh()
+        refreshNotificationPermission()
         SvanarMediaListenerService.refreshSnapshot(appContext)
     }
 
@@ -90,12 +112,62 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         SvanarMediaListenerService.refreshSnapshot(appContext)
     }
 
+    fun refreshNotificationPermission() {
+        val granted = BatteryAlertNotifier.hasNotificationPermission(appContext)
+        _hasNotificationPermission.value = granted
+        if (granted) {
+            evaluateBatteryAlert(bluetoothMonitor.status.value)
+        }
+    }
+
+    fun mediaPrevious() {
+        SvanarMediaListenerService.sendPrevious(appContext)
+    }
+
+    fun mediaPlayPause() {
+        SvanarMediaListenerService.sendPlayPause(appContext)
+    }
+
+    fun mediaNext() {
+        SvanarMediaListenerService.sendNext(appContext)
+    }
+
+    fun setVolume(index: Int) {
+        volumeMonitor.setVolume(index)
+    }
+
+    fun toggleMute() {
+        volumeMonitor.toggleMute()
+    }
+
+    fun setBatteryAlertsEnabled(enabled: Boolean) {
+        updateSettings {
+            copy(
+                batteryAlertsEnabled = enabled,
+                batteryAlertSent = if (enabled) false else batteryAlertSent
+            )
+        }
+        evaluateBatteryAlert(bluetoothMonitor.status.value)
+    }
+
+    fun setBatteryAlertThreshold(thresholdPercent: Int) {
+        val sanitized = BatteryAlertEvaluator.sanitizeThreshold(thresholdPercent)
+        updateSettings {
+            copy(
+                batteryAlertThreshold = sanitized,
+                batteryAlertSent = false
+            )
+        }
+        evaluateBatteryAlert(bluetoothMonitor.status.value)
+    }
+
     fun allPresets(): List<EqPreset> = _settings.value.allPresets()
 
     fun activePresetName(): String = _settings.value.activePresetName()
 
     fun setListeningMode(mode: ListeningMode) {
         updateSettings { copy(listeningMode = mode) }
+        bluetoothMonitor.sendListeningMode(mode)
     }
 
     fun setManualBattery(percent: Int) {
@@ -381,6 +453,41 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             SvanarAudioService.startOrUpdate(appContext, SvanarAudioService.ACTION_UPDATE_SETTINGS)
         }
         syncSurfaces()
+    }
+
+    private fun evaluateBatteryAlert(bt: BluetoothStatus) {
+        val current = _settings.value
+        val decision = BatteryAlertEvaluator.evaluate(
+            enabled = current.batteryAlertsEnabled,
+            isSvanarConnected = bt.isSvanar,
+            batteryPercent = bt.batteryPercent,
+            thresholdPercent = current.batteryAlertThreshold,
+            alreadyAlerted = current.batteryAlertSent
+        )
+        when {
+            decision.shouldNotify -> {
+                val battery = bt.batteryPercent ?: return
+                val posted = BatteryAlertNotifier.notifyLowBattery(
+                    context = appContext,
+                    percent = battery,
+                    mode = current.listeningMode
+                )
+                if (posted) {
+                    updateSettings { copy(batteryAlertSent = true) }
+                }
+            }
+
+            decision.shouldCancel -> {
+                BatteryAlertNotifier.cancel(appContext)
+                if (current.batteryAlertSent) {
+                    updateSettings { copy(batteryAlertSent = false) }
+                }
+            }
+
+            decision.nextAlreadyAlerted != current.batteryAlertSent -> {
+                updateSettings { copy(batteryAlertSent = decision.nextAlreadyAlerted) }
+            }
+        }
     }
 
     private fun syncSurfaces() {

@@ -4,8 +4,13 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothA2dp
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothGatt
+import android.bluetooth.BluetoothGattCallback
+import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -14,6 +19,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.svanar.control.data.ListeningMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +44,9 @@ data class BluetoothStatus(
     val leftBatteryPercent: Int? = null,
     val rightBatteryPercent: Int? = null,
     val caseBatteryPercent: Int? = null,
+    val bleModeSynced: Boolean = false,
+    val bleControlReady: Boolean = false,
+    val bleListeningMode: ListeningMode? = null,
     val codecInfo: BluetoothCodecInfo = BluetoothCodecInfo()
 )
 
@@ -50,7 +59,80 @@ class SvanarBluetoothMonitor(private val context: Context) {
     val status: StateFlow<BluetoothStatus> = _status.asStateFlow()
 
     private var a2dpProxy: BluetoothA2dp? = null
+    private var bleGatt: BluetoothGatt? = null
+    private var bleWriteChar: BluetoothGattCharacteristic? = null
+    private var bleConnectedAddress: String? = null
     private var receiverRegistered = false
+
+    private val gattCallback = object : BluetoothGattCallback() {
+        @SuppressLint("MissingPermission")
+        override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
+            if (newState == BluetoothProfile.STATE_CONNECTED && hasBluetoothPermission()) {
+                try {
+                    gatt.discoverServices()
+                } catch (e: SecurityException) {
+                    Log.w(TAG, "Unable to discover GATT services: ${e.message}")
+                }
+            } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                if (bleGatt == gatt) {
+                    closeBleGatt()
+                    _status.value = _status.value.copy(
+                        bleModeSynced = false,
+                        bleControlReady = false
+                    )
+                }
+            }
+        }
+
+        @SuppressLint("MissingPermission")
+        override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
+            if (status != BluetoothGatt.GATT_SUCCESS || !hasBluetoothPermission()) return
+            val service = gatt.getService(SvanarProtocol.SERVICE_CONTROL) ?: return
+            val writeChar = service.getCharacteristic(SvanarProtocol.CHAR_WRITE)
+            val notifyChar = service.getCharacteristic(SvanarProtocol.CHAR_NOTIFY)
+            bleWriteChar = writeChar
+            var notifyOk = false
+            if (notifyChar != null) {
+                try {
+                    gatt.setCharacteristicNotification(notifyChar, true)
+                    val cccd = notifyChar.getDescriptor(SvanarProtocol.DESCRIPTOR_CCCD)
+                    if (cccd != null) {
+                        writeDescriptorCompat(gatt, cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
+                        notifyOk = true
+                    }
+                } catch (e: SecurityException) {
+                    Log.w(TAG, "Unable to enable 0xFF99 notifications: ${e.message}")
+                }
+            }
+            _status.value = _status.value.copy(
+                bleModeSynced = notifyOk,
+                bleControlReady = writeChar != null
+            )
+        }
+
+        @Deprecated("Deprecated in API 33")
+        override fun onCharacteristicChanged(
+            gatt: BluetoothGatt,
+            characteristic: BluetoothGattCharacteristic
+        ) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU &&
+                characteristic.uuid == SvanarProtocol.CHAR_NOTIFY
+            ) {
+                @Suppress("DEPRECATION")
+                handleBlePayload(characteristic.value)
+            }
+        }
+
+        override fun onCharacteristicChanged(
+            gatt: BluetoothGatt,
+            characteristic: BluetoothGattCharacteristic,
+            value: ByteArray
+        ) {
+            if (characteristic.uuid == SvanarProtocol.CHAR_NOTIFY) {
+                handleBlePayload(value)
+            }
+        }
+    }
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context?, intent: Intent?) {
@@ -116,6 +198,7 @@ class SvanarBluetoothMonitor(private val context: Context) {
             }
             receiverRegistered = false
         }
+        closeBleGatt()
         val adapter = getAdapter()
         if (adapter != null && a2dpProxy != null) {
             try {
@@ -160,11 +243,19 @@ class SvanarBluetoothMonitor(private val context: Context) {
         val svanar = connected.firstOrNull { safeName(it)?.contains("svanar", ignoreCase = true) == true }
         val target = svanar ?: connected.firstOrNull()
         if (target == null) {
+            closeBleGatt()
             _status.value = BluetoothStatus(hasPermission = true, isConnected = false)
             return
         }
 
+        if (svanar != null) {
+            ensureBleListenerConnected(svanar)
+        } else {
+            closeBleGatt()
+        }
+
         val name = safeName(target)
+        val current = _status.value
         _status.value = BluetoothStatus(
             hasPermission = true,
             isConnected = true,
@@ -174,8 +265,123 @@ class SvanarBluetoothMonitor(private val context: Context) {
             leftBatteryPercent = readMetadataBattery(target, METADATA_UNTETHERED_LEFT_BATTERY),
             rightBatteryPercent = readMetadataBattery(target, METADATA_UNTETHERED_RIGHT_BATTERY),
             caseBatteryPercent = readMetadataBattery(target, METADATA_UNTETHERED_CASE_BATTERY),
+            bleModeSynced = if (svanar != null) current.bleModeSynced else false,
+            bleControlReady = if (svanar != null) current.bleControlReady else false,
+            bleListeningMode = if (svanar != null) current.bleListeningMode else null,
             codecInfo = proxy?.let { readCodecInfo(it, target) } ?: BluetoothCodecInfo()
         )
+    }
+
+    /**
+     * Sends a verified 9-byte Hi-Fi / ANC / Transparency command over BLE 0xFF88.
+     */
+    @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
+    fun sendListeningMode(mode: ListeningMode): Boolean {
+        if (!hasBluetoothPermission()) return false
+        val gatt = bleGatt ?: return false
+        val writeChar = bleWriteChar ?: return false
+        val payload = SvanarProtocol.buildModeFrame(mode)
+        return try {
+            val sent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                gatt.writeCharacteristic(
+                    writeChar,
+                    payload,
+                    BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+                ) == BluetoothStatusCodes.SUCCESS
+            } else {
+                writeChar.writeType = BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+                writeChar.value = payload
+                gatt.writeCharacteristic(writeChar)
+            }
+            if (sent) {
+                _status.value = _status.value.copy(bleListeningMode = mode)
+            }
+            sent
+        } catch (e: Exception) {
+            Log.w(TAG, "Unable to send listening mode over BLE: ${e.message}")
+            false
+        }
+    }
+
+    private fun handleBlePayload(bytes: ByteArray?) {
+        if (bytes == null) return
+        when (val event = SvanarProtocol.parseNotification(bytes)) {
+            is SvanarBleEvent.ListeningModeChanged -> {
+                _status.value = _status.value.copy(
+                    bleModeSynced = true,
+                    bleListeningMode = event.mode
+                )
+            }
+
+            null -> Unit
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun ensureBleListenerConnected(a2dpDevice: BluetoothDevice) {
+        if (!hasBluetoothPermission()) return
+        val candidate = findBleSvanarDevice(a2dpDevice)
+        val address = candidate.address ?: return
+        if (bleGatt != null && bleConnectedAddress == address) return
+
+        closeBleGatt()
+        bleConnectedAddress = address
+        bleGatt = try {
+            candidate.connectGatt(context, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+        } catch (e: Exception) {
+            Log.w(TAG, "Unable to open BLE GATT connection: ${e.message}")
+            bleConnectedAddress = null
+            null
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun findBleSvanarDevice(fallback: BluetoothDevice): BluetoothDevice {
+        val bonded = try {
+            getAdapter()?.bondedDevices.orEmpty()
+        } catch (_: SecurityException) {
+            emptySet()
+        }
+        return bonded.firstOrNull { device ->
+            val devName = safeName(device).orEmpty()
+            val isLe = try {
+                device.type == BluetoothDevice.DEVICE_TYPE_LE ||
+                    device.type == BluetoothDevice.DEVICE_TYPE_DUAL
+            } catch (_: SecurityException) {
+                false
+            }
+            isLe && (devName.equals("HIFIMAN", ignoreCase = true) || devName.contains("svanar", ignoreCase = true))
+        } ?: fallback
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun closeBleGatt() {
+        val gatt = bleGatt ?: return
+        bleGatt = null
+        bleWriteChar = null
+        bleConnectedAddress = null
+        try {
+            gatt.disconnect()
+            gatt.close()
+        } catch (_: Exception) {
+            // Ignore shutdown failure
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
+    private fun writeDescriptorCompat(
+        gatt: BluetoothGatt,
+        descriptor: BluetoothGattDescriptor,
+        value: ByteArray
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            gatt.writeDescriptor(descriptor, value)
+        } else {
+            descriptor.value = value
+            gatt.writeDescriptor(descriptor)
+        }
     }
 
     @SuppressLint("MissingPermission")

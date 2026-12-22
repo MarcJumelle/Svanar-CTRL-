@@ -19,6 +19,9 @@ data class PersistedSettings(
     val listeningMode: ListeningMode = ListeningMode.HIFI,
     val manualBatteryPercent: Int = 100,
     val lastReportedBatteryPercent: Int? = null,
+    val batteryAlertsEnabled: Boolean = true,
+    val batteryAlertThreshold: Int = 20,
+    val batteryAlertSent: Boolean = false,
     val customPresets: List<EqPreset> = emptyList(),
     val autoPresetByApp: Map<String, String> = emptyMap(),
     val knownAudioApps: List<String> = emptyList()
@@ -54,6 +57,9 @@ class SvanarRepository(context: Context) {
             listeningMode = ListeningMode.fromId(prefs.getString(KEY_MODE, ListeningMode.HIFI.id)),
             manualBatteryPercent = prefs.getInt(KEY_BATTERY, 100).coerceIn(0, 100),
             lastReportedBatteryPercent = reported,
+            batteryAlertsEnabled = prefs.getBoolean(KEY_BATTERY_ALERTS_ENABLED, true),
+            batteryAlertThreshold = prefs.getInt(KEY_BATTERY_ALERT_THRESHOLD, 20).coerceIn(15, 30),
+            batteryAlertSent = prefs.getBoolean(KEY_BATTERY_ALERT_SENT, false),
             customPresets = loadCustomPresets(),
             autoPresetByApp = loadStringMap(KEY_AUTO_PRESET_BY_APP),
             knownAudioApps = loadStringList(KEY_KNOWN_APPS)
@@ -75,6 +81,9 @@ class SvanarRepository(context: Context) {
             .putString(KEY_MODE, settings.listeningMode.id)
             .putInt(KEY_BATTERY, settings.manualBatteryPercent)
             .putInt(KEY_REPORTED_BATTERY, settings.lastReportedBatteryPercent ?: -1)
+            .putBoolean(KEY_BATTERY_ALERTS_ENABLED, settings.batteryAlertsEnabled)
+            .putInt(KEY_BATTERY_ALERT_THRESHOLD, settings.batteryAlertThreshold)
+            .putBoolean(KEY_BATTERY_ALERT_SENT, settings.batteryAlertSent)
             .putString(KEY_CUSTOM_PRESETS, serializeCustomPresets(settings.customPresets))
             .putString(KEY_AUTO_PRESET_BY_APP, serializeStringMap(settings.autoPresetByApp))
             .putString(KEY_KNOWN_APPS, JSONArray(settings.knownAudioApps).toString())
@@ -233,6 +242,9 @@ class SvanarRepository(context: Context) {
         private const val KEY_MODE = "listening_mode"
         private const val KEY_BATTERY = "manual_battery_pct"
         private const val KEY_REPORTED_BATTERY = "reported_battery_pct"
+        private const val KEY_BATTERY_ALERTS_ENABLED = "battery_alerts_enabled"
+        private const val KEY_BATTERY_ALERT_THRESHOLD = "battery_alert_threshold"
+        private const val KEY_BATTERY_ALERT_SENT = "battery_alert_sent"
         private const val KEY_CUSTOM_PRESETS = "custom_presets"
         private const val KEY_AUTO_PRESET_BY_APP = "auto_preset_by_app"
         private const val KEY_KNOWN_APPS = "known_audio_apps"

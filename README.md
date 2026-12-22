@@ -13,9 +13,10 @@ Elle fournit un **égaliseur global 10 bandes** compatible avec toutes vos appli
 - **Tuile rapide & widget d’écran d’accueil** : activez ou coupez l’EQ global depuis les paramètres rapides Android (`Svanar EQ`) ou le widget compact affichant le profil actif et la batterie réelle.
 - **Détection Bluetooth & batterie réelle** : repère automatiquement les *Svanar Wireless*, affiche le pourcentage de batterie HFP signalé par Android et active l’EQ au branchement.
 - **Préréglages & export AutoEQ / Wavelet** : 6 profils calibrés, sauvegarde de profils personnels et copie directe au format `GraphicEQ:`.
+- **Contrôle BLE direct (Hi-Fi / ANC / Transparence)** : pilote et synchronise en direct les modes matériels des Svanar Wireless 1re génération via le service BLE propriétaire `0xFF77` (`0xFF88` écriture / `0xFF99` notifications, trame 9 octets vérifiée CRC-16/CCITT-FALSE).
 - **Guide des commandes tactiles & fiche technique** : aide-mémoire officiel 1re génération et procédure de réinitialisation Bluetooth.
 
-> **Limite matérielle (1re génération)** : les HIFIMAN Svanar Wireless de 1re génération n’intègrent aucun protocole de commande logicielle (seule la 2e génération *Svanar Wireless II* est prise en charge par *HIFIMAN Smart*). Le changement de mode **Hi-Fi / ANC / Transparence** reste donc commandé physiquement par un **appui long de 3 s sur l’écouteur gauche** (avec les deux écouteurs portés).
+> **Note matérielle (1re génération)** : bien qu’aucune app officielle *HIFIMAN* ne prenne en charge la 1re génération (*HIFIMAN Smart* est réservée à la 2e génération *Svanar Wireless II*), le protocole BLE propriétaire `0xFF77` identifié et validé sur matériel réel permet la bascule directe **Hi-Fi / ANC / Transparence** ainsi que sa synchronisation en direct. La batterie séparée (G/D/boîtier) n’est pas transmise par `0xFF99`.
 
 ## Récupérer l’APK (sans installer Android Studio)
 

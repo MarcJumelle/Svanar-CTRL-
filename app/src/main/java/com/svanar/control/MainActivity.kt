@@ -79,7 +79,10 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
     val bluetoothStatus by viewModel.bluetoothStatus.collectAsStateWithLifecycle()
     val audioState by viewModel.audioState.collectAsStateWithLifecycle()
     val playingApps by viewModel.playingApps.collectAsStateWithLifecycle()
+    val mediaState by viewModel.mediaState.collectAsStateWithLifecycle()
     val mediaAccessGranted by viewModel.mediaAccessGranted.collectAsStateWithLifecycle()
+    val volumeState by viewModel.volumeState.collectAsStateWithLifecycle()
+    val hasNotificationPermission by viewModel.hasNotificationPermission.collectAsStateWithLifecycle()
 
     var currentTab by remember { mutableStateOf(SvanarTab.CONTROL) }
     var dismissedOtherDevice by remember { mutableStateOf<String?>(null) }
@@ -132,7 +135,7 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
-    ) { /* Service runs regardless */ }
+    ) { viewModel.refreshNotificationPermission() }
 
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -180,13 +183,21 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
                     bluetoothStatus = bluetoothStatus,
                     audioState = audioState,
                     playingApps = playingApps,
+                    mediaState = mediaState,
+                    volumeState = volumeState,
                     mediaAccessGranted = mediaAccessGranted,
+                    hasNotificationPermission = hasNotificationPermission,
                     activePresetName = viewModel.activePresetName(),
                     onRequestBluetoothPermission = {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                             btPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
                         } else {
                             viewModel.refreshBluetooth()
+                        }
+                    },
+                    onRequestNotificationPermission = {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         }
                     },
                     onOpenMediaAccessSettings = {
@@ -196,7 +207,14 @@ private fun SvanarApp(viewModel: MainViewModel = viewModel()) {
                     onToggleEqService = viewModel::setEqServiceEnabled,
                     onToggleAutoSvanar = viewModel::setAutoEnableOnSvanar,
                     onSelectMode = viewModel::setListeningMode,
-                    onSetManualBattery = viewModel::setManualBattery
+                    onMediaPrevious = viewModel::mediaPrevious,
+                    onMediaPlayPause = viewModel::mediaPlayPause,
+                    onMediaNext = viewModel::mediaNext,
+                    onSetVolume = viewModel::setVolume,
+                    onToggleMute = viewModel::toggleMute,
+                    onSetManualBattery = viewModel::setManualBattery,
+                    onToggleBatteryAlerts = viewModel::setBatteryAlertsEnabled,
+                    onSelectBatteryAlertThreshold = viewModel::setBatteryAlertThreshold
                 )
 
                 SvanarTab.EQUALIZER -> EqualizerScreen(

@@ -10,11 +10,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeDown
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -30,8 +45,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.svanar.control.audio.AudioEngineState
+import com.svanar.control.audio.MediaPlaybackState
+import com.svanar.control.audio.VolumeState
+import com.svanar.control.bluetooth.BatteryAlertEvaluator
 import com.svanar.control.bluetooth.BluetoothStatus
 import com.svanar.control.data.ListeningMode
 import com.svanar.control.data.PersistedSettings
@@ -51,15 +70,26 @@ fun ControlScreen(
     bluetoothStatus: BluetoothStatus,
     audioState: AudioEngineState,
     playingApps: List<String>,
+    mediaState: MediaPlaybackState,
+    volumeState: VolumeState,
     mediaAccessGranted: Boolean,
+    hasNotificationPermission: Boolean,
     activePresetName: String,
     onRequestBluetoothPermission: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
     onOpenMediaAccessSettings: () -> Unit,
     onRefreshBluetooth: () -> Unit,
     onToggleEqService: (Boolean) -> Unit,
     onToggleAutoSvanar: (Boolean) -> Unit,
     onSelectMode: (ListeningMode) -> Unit,
-    onSetManualBattery: (Int) -> Unit
+    onMediaPrevious: () -> Unit,
+    onMediaPlayPause: () -> Unit,
+    onMediaNext: () -> Unit,
+    onSetVolume: (Int) -> Unit,
+    onToggleMute: () -> Unit,
+    onSetManualBattery: (Int) -> Unit,
+    onToggleBatteryAlerts: (Boolean) -> Unit,
+    onSelectBatteryAlertThreshold: (Int) -> Unit
 ) {
     val scrollState = rememberScrollState()
     val effectiveBattery = bluetoothStatus.batteryPercent ?: settings.manualBatteryPercent
@@ -233,7 +263,14 @@ fun ControlScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Mode d’écoute (suivi)", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = when {
+                            bluetoothStatus.bleControlReady -> "Mode d’écoute (contrôle BLE)"
+                            bluetoothStatus.bleModeSynced -> "Mode d’écoute (BLE en direct)"
+                            else -> "Mode d’écoute (suivi)"
+                        },
+                        style = MaterialTheme.typography.titleMedium
+                    )
                     Text(
                         text = "${settings.listeningMode.maxHours.roundToInt()} h max",
                         style = MaterialTheme.typography.labelMedium
@@ -270,7 +307,138 @@ fun ControlScreen(
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(text = settings.listeningMode.summary, style = MaterialTheme.typography.bodySmall, color = Ivory)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(text = settings.listeningMode.hardwareHint, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    text = if (bluetoothStatus.bleControlReady) {
+                        "Commande directe BLE active (0xFF77) — l’appui long 3 s à gauche reste actif."
+                    } else {
+                        settings.listeningMode.hardwareHint
+                    },
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        // Media & volume card
+        Surface(
+            color = Graphite,
+            shape = RoundedCornerShape(22.dp),
+            border = BorderStroke(1.dp, Hairline),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(18.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Lecture & volume", style = MaterialTheme.typography.titleMedium)
+                    mediaState.summaryLine?.let { summary ->
+                        Text(
+                            text = summary,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = BrassSoft,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .padding(start = 12.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FilledIconButton(
+                        onClick = onMediaPrevious,
+                        shape = CircleShape,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = Obsidian,
+                            contentColor = Ivory
+                        ),
+                        modifier = Modifier.size(50.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.SkipPrevious,
+                            contentDescription = "Piste précédente",
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                    FilledIconButton(
+                        onClick = onMediaPlayPause,
+                        shape = CircleShape,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = Brass,
+                            contentColor = Obsidian
+                        ),
+                        modifier = Modifier.size(60.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (mediaState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = if (mediaState.isPlaying) "Pause" else "Lecture",
+                            modifier = Modifier.size(34.dp)
+                        )
+                    }
+                    FilledIconButton(
+                        onClick = onMediaNext,
+                        shape = CircleShape,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = Obsidian,
+                            contentColor = Ivory
+                        ),
+                        modifier = Modifier.size(50.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.SkipNext,
+                            contentDescription = "Piste suivante",
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+                HorizontalDivider(color = Hairline)
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val volumeIcon = when {
+                        volumeState.isMuted || volumeState.current == 0 -> Icons.AutoMirrored.Rounded.VolumeOff
+                        volumeState.percent < 50 -> Icons.AutoMirrored.Rounded.VolumeDown
+                        else -> Icons.AutoMirrored.Rounded.VolumeUp
+                    }
+                    IconButton(
+                        onClick = onToggleMute,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Icon(
+                            imageVector = volumeIcon,
+                            contentDescription = if (volumeState.isMuted) "Rétablir le son" else "Couper le son",
+                            tint = if (volumeState.isMuted) Titanium else Brass
+                        )
+                    }
+                    Slider(
+                        value = volumeState.current.toFloat(),
+                        onValueChange = { onSetVolume(it.roundToInt()) },
+                        valueRange = 0f..volumeState.max.coerceAtLeast(1).toFloat(),
+                        colors = SliderDefaults.colors(
+                            thumbColor = Brass,
+                            activeTrackColor = Brass,
+                            inactiveTrackColor = Obsidian
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = "${volumeState.percent} %",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Medium,
+                        color = Ivory,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         }
 
@@ -295,7 +463,7 @@ fun ControlScreen(
                         text = "$effectiveBattery %",
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (effectiveBattery <= 20) AlertCoral else Brass,
+                        color = if (effectiveBattery <= settings.batteryAlertThreshold) AlertCoral else Brass,
                         style = MaterialTheme.typography.headlineMedium
                     )
                 }
@@ -330,6 +498,76 @@ fun ControlScreen(
                                 label = label,
                                 percent = percent,
                                 modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+                HorizontalDivider(color = Hairline)
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Alertes batterie faible", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = if (settings.batteryAlertsEnabled) {
+                                "Notification à ${settings.batteryAlertThreshold} % (une fois par décharge)."
+                            } else {
+                                "Désactivées."
+                            },
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Switch(
+                        checked = settings.batteryAlertsEnabled,
+                        onCheckedChange = onToggleBatteryAlerts,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Obsidian,
+                            checkedTrackColor = Brass
+                        )
+                    )
+                }
+                if (settings.batteryAlertsEnabled) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Obsidian)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        BatteryAlertEvaluator.SUPPORTED_THRESHOLDS.forEach { threshold ->
+                            val selected = settings.batteryAlertThreshold == threshold
+                            Button(
+                                onClick = { onSelectBatteryAlertThreshold(threshold) },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (selected) Brass else Obsidian,
+                                    contentColor = if (selected) Obsidian else Titanium
+                                ),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = "$threshold %",
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                    if (!hasNotificationPermission) {
+                        TextButton(
+                            onClick = onRequestNotificationPermission,
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) {
+                            Text(
+                                text = "Autoriser les notifications pour recevoir les alertes",
+                                color = BrassSoft
                             )
                         }
                     }
