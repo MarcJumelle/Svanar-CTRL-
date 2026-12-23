@@ -30,16 +30,32 @@ class EqPresetTest {
     }
 
     @Test
-    fun graphicEqClampsExtremeValues() {
+    fun graphicEqClampsExtremeValuesAndNormalizesNegativeZero() {
         val extreme = EqPreset(
             id = "extreme",
             name = "Extreme",
             description = "",
-            gains = listOf(20f, -20f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 3.5f)
+            gains = listOf(20f, -20f, -0.0f, 0f, 0f, 0f, 0f, 0f, 0f, 3.5f)
         )
         val exported = extreme.toGraphicEqString()
         assertTrue(exported.contains("32 12.0"))
         assertTrue(exported.contains("64 -12.0"))
+        assertTrue(exported.contains("125 0.0"))
         assertTrue(exported.contains("16000 3.5"))
+    }
+
+    @Test
+    fun eqLabelsMatchFrequenciesCount() {
+        assertEquals(EqPreset.EQ_FREQUENCIES.size, EqPreset.EQ_LABELS.size)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsPresetWithInvalidBandCount() {
+        EqPreset(
+            id = "bad",
+            name = "Bad",
+            description = "",
+            gains = listOf(0f, 1f, 2f)
+        )
     }
 }

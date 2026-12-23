@@ -57,6 +57,7 @@
     <string name="control_listening_mode_title">Listening mode</string>
     <string name="control_hours_max">%1$d h max</string>
     <string name="control_mode_hint_3s">You can also hold the left earbud for 3 s to switch modes.</string>
+    <string name="control_connect_svanar_required">Connect your Svanar earbuds to use this feature.</string>
     <string name="control_media_title">Playback &amp; volume</string>
     <string name="control_prev_track">Previous track</string>
     <string name="control_pause">Pause</string>

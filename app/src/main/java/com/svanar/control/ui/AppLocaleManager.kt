@@ -25,10 +25,9 @@ enum class AppLanguage(
             return entries.firstOrNull { it.tag.equals(tag, ignoreCase = true) } ?: SYSTEM
         }
 
-        fun resolvedForTag(tag: String?): AppLanguage {
+        fun resolvedForTag(tag: String?, systemLocale: Locale = systemLocale()): AppLanguage {
             val selected = fromTag(tag)
             if (selected != SYSTEM) return selected
-            val systemLocale = systemLocale()
             return when (systemLocale.language.lowercase(Locale.US)) {
                 "fr" -> FRENCH
                 "es" -> SPANISH
@@ -38,8 +37,8 @@ enum class AppLanguage(
         }
 
         private fun systemLocale(): Locale {
-            val locales = Resources.getSystem().configuration.locales
-            return if (locales.isEmpty) Locale.ENGLISH else locales[0]
+            val locales = Resources.getSystem()?.configuration?.locales
+            return if (locales == null || locales.isEmpty) Locale.ENGLISH else locales[0]
         }
     }
 }
@@ -48,8 +47,8 @@ object AppLocaleManager {
     fun resolveLocale(languageTag: String?): Locale {
         return when (AppLanguage.fromTag(languageTag)) {
             AppLanguage.SYSTEM -> {
-                val locales = Resources.getSystem().configuration.locales
-                if (locales.isEmpty) Locale.ENGLISH else locales[0]
+                val locales = Resources.getSystem()?.configuration?.locales
+                if (locales == null || locales.isEmpty) Locale.ENGLISH else locales[0]
             }
 
             AppLanguage.FRENCH -> Locale.FRENCH

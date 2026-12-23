@@ -86,4 +86,48 @@ class BatteryAlertEvaluatorTest {
         assertEquals(20, BatteryAlertEvaluator.sanitizeThreshold(22))
         assertEquals(30, BatteryAlertEvaluator.sanitizeThreshold(45))
     }
+
+    @Test
+    fun preservesAlertStateWhenBatteryUnknownAndAppliesHysteresisForAllThresholds() {
+        val unknownBattery = BatteryAlertEvaluator.evaluate(
+            enabled = true,
+            isSvanarConnected = true,
+            batteryPercent = null,
+            thresholdPercent = 15,
+            alreadyAlerted = true
+        )
+        assertFalse(unknownBattery.shouldNotify)
+        assertFalse(unknownBattery.shouldCancel)
+        assertTrue(unknownBattery.nextAlreadyAlerted)
+
+        val stillBelowReset = BatteryAlertEvaluator.evaluate(
+            enabled = true,
+            isSvanarConnected = true,
+            batteryPercent = 19,
+            thresholdPercent = 15,
+            alreadyAlerted = true
+        )
+        assertFalse(stillBelowReset.shouldCancel)
+        assertTrue(stillBelowReset.nextAlreadyAlerted)
+
+        val resetAt15Threshold = BatteryAlertEvaluator.evaluate(
+            enabled = true,
+            isSvanarConnected = true,
+            batteryPercent = 20,
+            thresholdPercent = 15,
+            alreadyAlerted = true
+        )
+        assertTrue(resetAt15Threshold.shouldCancel)
+        assertFalse(resetAt15Threshold.nextAlreadyAlerted)
+
+        val triggerAt30 = BatteryAlertEvaluator.evaluate(
+            enabled = true,
+            isSvanarConnected = true,
+            batteryPercent = 30,
+            thresholdPercent = 30,
+            alreadyAlerted = false
+        )
+        assertTrue(triggerAt30.shouldNotify)
+        assertTrue(triggerAt30.nextAlreadyAlerted)
+    }
 }

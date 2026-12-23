@@ -298,70 +298,79 @@ fun ControlScreen(
             color = Graphite,
             shape = RoundedCornerShape(22.dp),
             border = BorderStroke(1.dp, Hairline),
-            modifier = Modifier
-                .fillMaxWidth()
-                .alpha(if (svanarConnected) 1f else 0.42f)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Column(modifier = Modifier.alpha(if (svanarConnected) 1f else 0.42f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.control_listening_mode_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (svanarConnected) Ivory else Titanium
+                        )
+                        Text(
+                            text = stringResource(R.string.control_hours_max, settings.listeningMode.maxHours.roundToInt()),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Titanium
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Obsidian)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        ListeningMode.entries.forEach { mode ->
+                            val active = settings.listeningMode == mode
+                            Button(
+                                onClick = { onSelectMode(mode) },
+                                enabled = svanarConnected,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (active) Brass else Obsidian,
+                                    contentColor = if (active) Obsidian else Titanium,
+                                    disabledContainerColor = if (active) Hairline else Obsidian,
+                                    disabledContentColor = Titanium
+                                ),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = mode.localizedShortLabel(context),
+                                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = stringResource(R.string.control_listening_mode_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        text = settings.listeningMode.localizedSummary(context),
+                        style = MaterialTheme.typography.bodySmall,
                         color = if (svanarConnected) Ivory else Titanium
                     )
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = stringResource(R.string.control_hours_max, settings.listeningMode.maxHours.roundToInt()),
-                        style = MaterialTheme.typography.labelMedium,
+                        text = stringResource(R.string.control_mode_hint_3s),
+                        style = MaterialTheme.typography.bodySmall,
                         color = Titanium
                     )
                 }
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Obsidian)
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    ListeningMode.entries.forEach { mode ->
-                        val active = settings.listeningMode == mode
-                        Button(
-                            onClick = { onSelectMode(mode) },
-                            enabled = svanarConnected,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (active) Brass else Obsidian,
-                                contentColor = if (active) Obsidian else Titanium,
-                                disabledContainerColor = if (active) Hairline else Obsidian,
-                                disabledContentColor = Titanium
-                            ),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = mode.localizedShortLabel(context),
-                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                                maxLines = 1
-                            )
-                        }
-                    }
+                if (!svanarConnected) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.control_connect_svanar_required),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = BrassSoft
+                    )
                 }
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    text = settings.listeningMode.localizedSummary(context),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (svanarConnected) Ivory else Titanium
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.control_mode_hint_3s),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Titanium
-                )
             }
         }
 
@@ -498,166 +507,175 @@ fun ControlScreen(
             color = Graphite,
             shape = RoundedCornerShape(22.dp),
             border = BorderStroke(1.dp, Hairline),
-            modifier = Modifier
-                .fillMaxWidth()
-                .alpha(if (svanarConnected) 1f else 0.42f)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.control_battery_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = if (svanarConnected) Ivory else Titanium
-                        )
-                        Text(batterySource, style = MaterialTheme.typography.bodySmall, color = Titanium)
-                    }
-                    Text(
-                        text = "$effectiveBattery %",
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.SemiBold,
-                        color = when {
-                            !svanarConnected -> Titanium
-                            effectiveBattery <= settings.batteryAlertThreshold -> AlertCoral
-                            else -> Brass
-                        },
-                        style = MaterialTheme.typography.headlineMedium
-                    )
-                }
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = stringResource(
-                        R.string.control_battery_remaining,
-                        formatDurationLocalized(context, remainingMin),
-                        settings.listeningMode.localizedLabel(context)
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Titanium
-                )
-                if (bluetoothStatus.batteryPercent == null) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Slider(
-                        value = settings.manualBatteryPercent.toFloat(),
-                        onValueChange = { onSetManualBattery(it.roundToInt()) },
-                        enabled = svanarConnected,
-                        valueRange = 0f..100f,
-                        steps = 19,
-                        colors = SliderDefaults.colors(
-                            thumbColor = Brass,
-                            activeTrackColor = Brass,
-                            disabledThumbColor = Titanium,
-                            disabledActiveTrackColor = Hairline,
-                            disabledInactiveTrackColor = Obsidian
-                        )
-                    )
-                }
-                val detailedBatteries = listOfNotNull(
-                    bluetoothStatus.leftBatteryPercent?.let { stringResource(R.string.battery_left) to it },
-                    bluetoothStatus.rightBatteryPercent?.let { stringResource(R.string.battery_right) to it },
-                    bluetoothStatus.caseBatteryPercent?.let { stringResource(R.string.battery_case) to it }
-                )
-                if (detailedBatteries.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(14.dp))
+                Column(modifier = Modifier.alpha(if (svanarConnected) 1f else 0.42f)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom
                     ) {
-                        detailedBatteries.forEach { (label, percent) ->
-                            BatteryTile(
-                                label = label,
-                                percent = percent,
-                                modifier = Modifier.weight(1f)
+                        Column {
+                            Text(
+                                text = stringResource(R.string.control_battery_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = if (svanarConnected) Ivory else Titanium
                             )
+                            Text(batterySource, style = MaterialTheme.typography.bodySmall, color = Titanium)
                         }
-                    }
-                }
-                Spacer(modifier = Modifier.height(14.dp))
-                HorizontalDivider(color = Hairline)
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.control_battery_alerts_title),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (svanarConnected) Ivory else Titanium
-                        )
-                        Text(
-                            text = if (settings.batteryAlertsEnabled) {
-                                stringResource(R.string.control_battery_alerts_on, settings.batteryAlertThreshold)
-                            } else {
-                                stringResource(R.string.control_battery_alerts_off)
+                            text = "$effectiveBattery %",
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold,
+                            color = when {
+                                !svanarConnected -> Titanium
+                                effectiveBattery <= settings.batteryAlertThreshold -> AlertCoral
+                                else -> Brass
                             },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Titanium
+                            style = MaterialTheme.typography.headlineMedium
                         )
                     }
-                    Switch(
-                        checked = settings.batteryAlertsEnabled,
-                        onCheckedChange = onToggleBatteryAlerts,
-                        enabled = svanarConnected,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Obsidian,
-                            checkedTrackColor = Brass,
-                            disabledCheckedThumbColor = Obsidian,
-                            disabledCheckedTrackColor = Hairline,
-                            disabledUncheckedThumbColor = Titanium,
-                            disabledUncheckedTrackColor = Obsidian
-                        )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(
+                            R.string.control_battery_remaining,
+                            formatDurationLocalized(context, remainingMin),
+                            settings.listeningMode.localizedLabel(context)
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Titanium
                     )
-                }
-                if (settings.batteryAlertsEnabled) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Obsidian)
-                            .padding(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        BatteryAlertEvaluator.SUPPORTED_THRESHOLDS.forEach { threshold ->
-                            val selected = settings.batteryAlertThreshold == threshold
-                            Button(
-                                onClick = { onSelectBatteryAlertThreshold(threshold) },
-                                enabled = svanarConnected,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (selected) Brass else Obsidian,
-                                    contentColor = if (selected) Obsidian else Titanium,
-                                    disabledContainerColor = if (selected) Hairline else Obsidian,
-                                    disabledContentColor = Titanium
-                                ),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(
-                                    text = "$threshold %",
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                    maxLines = 1
+                    if (bluetoothStatus.batteryPercent == null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Slider(
+                            value = settings.manualBatteryPercent.toFloat(),
+                            onValueChange = { onSetManualBattery(it.roundToInt()) },
+                            enabled = svanarConnected,
+                            valueRange = 0f..100f,
+                            steps = 19,
+                            colors = SliderDefaults.colors(
+                                thumbColor = Brass,
+                                activeTrackColor = Brass,
+                                disabledThumbColor = Titanium,
+                                disabledActiveTrackColor = Hairline,
+                                disabledInactiveTrackColor = Obsidian
+                            )
+                        )
+                    }
+                    val detailedBatteries = listOfNotNull(
+                        bluetoothStatus.leftBatteryPercent?.let { stringResource(R.string.battery_left) to it },
+                        bluetoothStatus.rightBatteryPercent?.let { stringResource(R.string.battery_right) to it },
+                        bluetoothStatus.caseBatteryPercent?.let { stringResource(R.string.battery_case) to it }
+                    )
+                    if (detailedBatteries.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            detailedBatteries.forEach { (label, percent) ->
+                                BatteryTile(
+                                    label = label,
+                                    percent = percent,
+                                    modifier = Modifier.weight(1f)
                                 )
                             }
                         }
                     }
-                    if (!hasNotificationPermission) {
-                        TextButton(
-                            onClick = onRequestNotificationPermission,
-                            enabled = svanarConnected,
-                            modifier = Modifier.padding(top = 4.dp)
-                        ) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                    HorizontalDivider(color = Hairline)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.control_allow_notifications),
-                                color = if (svanarConnected) BrassSoft else Titanium
+                                text = stringResource(R.string.control_battery_alerts_title),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (svanarConnected) Ivory else Titanium
+                            )
+                            Text(
+                                text = if (settings.batteryAlertsEnabled) {
+                                    stringResource(R.string.control_battery_alerts_on, settings.batteryAlertThreshold)
+                                } else {
+                                    stringResource(R.string.control_battery_alerts_off)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Titanium
                             )
                         }
+                        Switch(
+                            checked = settings.batteryAlertsEnabled,
+                            onCheckedChange = onToggleBatteryAlerts,
+                            enabled = svanarConnected,
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Obsidian,
+                                checkedTrackColor = Brass,
+                                disabledCheckedThumbColor = Obsidian,
+                                disabledCheckedTrackColor = Hairline,
+                                disabledUncheckedThumbColor = Titanium,
+                                disabledUncheckedTrackColor = Obsidian
+                            )
+                        )
                     }
+                    if (settings.batteryAlertsEnabled) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Obsidian)
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            BatteryAlertEvaluator.SUPPORTED_THRESHOLDS.forEach { threshold ->
+                                val selected = settings.batteryAlertThreshold == threshold
+                                Button(
+                                    onClick = { onSelectBatteryAlertThreshold(threshold) },
+                                    enabled = svanarConnected,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (selected) Brass else Obsidian,
+                                        contentColor = if (selected) Obsidian else Titanium,
+                                        disabledContainerColor = if (selected) Hairline else Obsidian,
+                                        disabledContentColor = Titanium
+                                    ),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(
+                                        text = "$threshold %",
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                        if (!hasNotificationPermission) {
+                            TextButton(
+                                onClick = onRequestNotificationPermission,
+                                enabled = svanarConnected,
+                                modifier = Modifier.padding(top = 4.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.control_allow_notifications),
+                                    color = if (svanarConnected) BrassSoft else Titanium
+                                )
+                            }
+                        }
+                    }
+                }
+                if (!svanarConnected) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = stringResource(R.string.control_connect_svanar_required),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = BrassSoft
+                    )
                 }
             }
         }

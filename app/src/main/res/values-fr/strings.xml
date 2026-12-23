@@ -57,6 +57,7 @@
     <string name="control_listening_mode_title">Mode d’écoute</string>
     <string name="control_hours_max">%1$d h max</string>
     <string name="control_mode_hint_3s">Vous pouvez aussi maintenir 3 s l’écouteur gauche pour changer de mode.</string>
+    <string name="control_connect_svanar_required">Connectez vos Svanar pour utiliser cette fonction.</string>
     <string name="control_media_title">Lecture &amp; volume</string>
     <string name="control_prev_track">Piste précédente</string>
     <string name="control_pause">Pause</string>

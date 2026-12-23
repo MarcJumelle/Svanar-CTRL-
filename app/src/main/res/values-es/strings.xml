@@ -57,6 +57,7 @@
     <string name="control_listening_mode_title">Modo de escucha</string>
     <string name="control_hours_max">%1$d h máx.</string>
     <string name="control_mode_hint_3s">También puedes mantener pulsado 3 s el auricular izquierdo para cambiar de modo.</string>
+    <string name="control_connect_svanar_required">Conecta tus Svanar para usar esta función.</string>
     <string name="control_media_title">Reproducción y volumen</string>
     <string name="control_prev_track">Pista anterior</string>
     <string name="control_pause">Pausar</string>

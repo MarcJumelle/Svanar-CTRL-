@@ -31,4 +31,15 @@ class AutoPresetMatcherTest {
         assertNull(AutoPresetMatcher.resolvePresetId(listOf("Deezer"), rules, available))
         assertNull(AutoPresetMatcher.resolvePresetId(emptyList(), rules, available))
     }
+
+    @Test
+    fun selectsFirstMatchingPlayingAppInOrder() {
+        val rules = mapOf("Spotify" to "vocal-studio", "Qobuz" to "neutral")
+        val available = setOf("neutral", "vocal-studio")
+
+        assertEquals(
+            "Qobuz" to "neutral",
+            AutoPresetMatcher.resolvePresetId(listOf("Deezer", "Qobuz", "Spotify"), rules, available)
+        )
+    }
 }

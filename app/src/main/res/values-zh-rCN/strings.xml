@@ -57,6 +57,7 @@
     <string name="control_listening_mode_title">聆听模式</string>
     <string name="control_hours_max">最长 %1$d 小时</string>
     <string name="control_mode_hint_3s">也可以长按左耳 3 秒切换模式。</string>
+    <string name="control_connect_svanar_required">请连接您的 Svanar 耳机以使用此功能。</string>
     <string name="control_media_title">媒体播放与音量</string>
     <string name="control_prev_track">上一曲</string>
     <string name="control_pause">暂停</string>
